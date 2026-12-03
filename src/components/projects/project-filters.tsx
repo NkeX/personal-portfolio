@@ -11,12 +11,13 @@ export function ProjectFilters({ categories, activeCategory }: ProjectFiltersPro
   return (
     <nav aria-label="Категории работ" className={styles.filters}>
       <ul>
-        <li><Link href="/works" aria-current={activeCategory === null ? "page" : undefined}>Все<ProjectNavigationStatus /></Link></li>
+        <li><Link href="/works" prefetch={false} aria-current={activeCategory === null ? "page" : undefined}>Все<ProjectNavigationStatus /></Link></li>
         {categories.map((category) => (
           <li key={category}>
             <Link
               href={{ pathname: "/works", query: { category } }}
               aria-current={category === activeCategory ? "page" : undefined}
+              prefetch={false}
               scroll={false}
             >
               {category}

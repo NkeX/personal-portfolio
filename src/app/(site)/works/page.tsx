@@ -6,8 +6,7 @@ import { getProjectCategories, getPublishedProjects } from "@/lib/projects/repos
 
 export const metadata: Metadata = {
   title: "Работы — NkeX",
-  description: "Демонстрационная подборка проектов по веб-дизайну, графике, UI/UX и брендингу.",
-  robots: { index: false, follow: false },
+  description: "Каталог работ NkeX.",
 };
 
 export default async function WorksPage({
@@ -27,7 +26,7 @@ export default async function WorksPage({
     <main className={`content-container ${styles.listing}`}>
       <header className={styles.intro}>
         <h1>Работы</h1>
-        <p>Демонстрационная подборка проектов по дизайну.</p>
+        <p>Подборка проектов по дизайну.</p>
       </header>
       {categories.length > 0 && <ProjectFilters categories={categories} activeCategory={category} />}
       <ProjectGrid projects={filteredProjects} filtered={category !== null} />

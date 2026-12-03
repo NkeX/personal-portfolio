@@ -37,3 +37,7 @@ credentials.json
 *.log
 .DS_Store
 Thumbs.db
+
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/

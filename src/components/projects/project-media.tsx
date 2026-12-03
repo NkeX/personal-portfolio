@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import styles from "./projects.module.css";
 
 type ProjectMediaProps = {
@@ -10,12 +13,25 @@ type ProjectMediaProps = {
 };
 
 export function ProjectMedia({ path, alt, sizes, eager, fit = "contain" }: ProjectMediaProps) {
+  const [failedPath, setFailedPath] = useState<string | null>(null);
+
   return (
     <div className={styles.media}>
-      {path ? (
-        <Image src={path} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} style={{ objectFit: fit }} />
+      {path && path !== failedPath ? (
+        <Image
+          src={path}
+          alt={alt}
+          fill
+          sizes={sizes}
+          loading={eager ? "eager" : "lazy"}
+          style={{ objectFit: fit }}
+          unoptimized
+          onError={() => setFailedPath(path)}
+        />
       ) : (
-        <span className={styles.placeholder} aria-hidden={alt === "" || undefined}>Без обложки</span>
+        <span className={styles.placeholder} aria-hidden={alt === "" || undefined}>
+          {path ? "Изображение недоступно" : "Без обложки"}
+        </span>
       )}
     </div>
   );

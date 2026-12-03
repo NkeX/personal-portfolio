@@ -4,16 +4,9 @@ import { notFound } from "next/navigation";
 import { ProjectGallery } from "@/components/projects/project-gallery";
 import { ProjectMedia } from "@/components/projects/project-media";
 import styles from "@/components/projects/projects.module.css";
-import { getPublishedProjectBySlug, getPublishedProjects } from "@/lib/projects/repository";
+import { getPublishedProjectBySlug } from "@/lib/projects/repository";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
-
-export const dynamicParams = false;
-
-export async function generateStaticParams() {
-  const projects = await getPublishedProjects();
-  return projects.map(({ slug }) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -21,13 +14,12 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   if (!project) notFound();
 
   const title = `${project.title} — NkeX`;
-  const description = `Демонстрационный проект. ${project.short_description}`;
+  const description = project.short_description;
 
   return {
     title,
     description,
     openGraph: { title, description, type: "website" },
-    robots: { index: false, follow: false },
   };
 }
 
@@ -41,7 +33,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <Link href="/works" className={styles.textLink}>Назад к работам</Link>
       <article>
         <header className={styles.detailIntro}>
-          <p className={styles.demo}>Демонстрационный проект</p>
           <h1>{project.title}</h1>
           {project.category && <p className={styles.category}>{project.category}</p>}
           <p className={styles.summary}>{project.short_description}</p>

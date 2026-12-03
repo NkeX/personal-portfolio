@@ -7,7 +7,7 @@ import styles from "./projects.module.css";
 export function ProjectCard({ project, eager }: { project: Project; eager: boolean }) {
   return (
     <article className={styles.card}>
-      <Link href={`/works/${project.slug}`} className={styles.cardLink}>
+      <Link href={`/works/${project.slug}`} className={styles.cardLink} prefetch={false}>
         <ProjectMedia
           path={project.cover_image}
           alt=""

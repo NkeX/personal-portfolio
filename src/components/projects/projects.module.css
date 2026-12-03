@@ -160,8 +160,7 @@
   overflow-wrap: anywhere;
 }
 
-.category,
-.demo {
+.category {
   color: var(--color-accent);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
