@@ -1,0 +1,137 @@
+.page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  background: var(--color-home-background);
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(2rem, 8vh, 5rem) 1rem clamp(1.5rem, 6vh, 4rem);
+}
+
+.composition {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.1rem, 2.4vw, 2.1rem);
+  width: 100%;
+  animation: enter 500ms ease-out both;
+}
+
+.logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, clamp(17rem, 23vw, 29rem));
+  aspect-ratio: 3.1;
+  container-type: inline-size;
+}
+
+.logo::before,
+.logo::after {
+  position: absolute;
+  inset-block: 0;
+  width: 0.875rem;
+  border: 1px solid var(--color-logo-frame);
+  border-radius: 3px 0 0 3px;
+  pointer-events: none;
+  content: "";
+}
+
+.logo::before {
+  inset-inline-start: 0;
+  border-inline-end: 0;
+}
+
+.logo::after {
+  inset-inline-end: 0;
+  border-inline-start: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.logo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.logo canvas[data-ready="true"] + .fallback {
+  visibility: hidden;
+}
+
+.fallback {
+  color: var(--color-particle);
+  font: 800 32cqw / 1 Arial, sans-serif;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.socials a,
+.socials span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.socials a {
+  color: var(--color-foreground);
+}
+
+.socials a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.socials [aria-disabled="true"] {
+  color: var(--color-muted);
+}
+
+.socials svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  flex: none;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@media (max-width: 26rem) {
+  .socials {
+    column-gap: 0.75rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .socials {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    column-gap: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composition {
+    animation: none;
+  }
+}

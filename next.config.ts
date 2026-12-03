@@ -4,7 +4,6 @@ const config: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
-    globalNotFound: true,
   },
 };
 

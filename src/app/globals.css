@@ -7,6 +7,11 @@
   --color-muted: #a4a4ab;
   --color-border: #34343a;
   --color-accent: #ff886e;
+  --color-home-background: #000000;
+  --color-chrome: #0b0e11;
+  --color-chrome-border: #25292e;
+  --color-logo-frame: #55555d;
+  --color-particle: #efefef;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
