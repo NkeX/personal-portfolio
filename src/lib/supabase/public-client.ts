@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 
-export function createPublicSupabaseClient() {
+export function getSupabaseConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
@@ -17,14 +17,20 @@ export function createPublicSupabaseClient() {
     throw new Error("Invalid Supabase endpoint");
   }
 
-  return createClient<Database>(endpoint.origin, key, {
+  return { url: endpoint.origin, key };
+}
+
+export const supabaseFetch: typeof fetch = (input, init) => {
+  const deadline = AbortSignal.timeout(8000);
+  const signal = init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
+  return fetch(input, { ...init, signal, cache: "no-store", redirect: "error" });
+};
+
+export function createPublicSupabaseClient() {
+  const { url, key } = getSupabaseConfig();
+
+  return createClient<Database>(url, key, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-    global: {
-      fetch: (input, init) => {
-        const deadline = AbortSignal.timeout(8000);
-        const signal = init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
-        return fetch(input, { ...init, signal, cache: "no-store", redirect: "error" });
-      },
-    },
+    global: { fetch: supabaseFetch },
   });
 }
