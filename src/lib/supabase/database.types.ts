@@ -46,6 +46,24 @@ type WorkExperienceRow = {
 
 type Insertable<Row, Required extends keyof Row> = Pick<Row, Required> & Partial<Omit<Row, Required>>;
 
+type PublicSiteSettings = {
+  site_name: string;
+  description: string | null;
+  discord_url: string | null;
+  telegram_url: string | null;
+  github_url: string | null;
+  instagram_url: string | null;
+};
+
+type SiteSettingsRow = PublicSiteSettings & {
+  id: number;
+  discord_visible: boolean;
+  telegram_visible: boolean;
+  github_visible: boolean;
+  instagram_visible: boolean;
+  created_at: string;
+  updated_at: string;
+};
 export type Database = {
   public: {
     Tables: {
@@ -71,6 +89,12 @@ export type Database = {
         Row: WorkExperienceRow;
         Insert: Insertable<WorkExperienceRow, "position" | "start_date">;
         Update: Partial<WorkExperienceRow>;
+        Relationships: [];
+      };
+      site_settings: {
+        Row: SiteSettingsRow;
+        Insert: Insertable<SiteSettingsRow, "site_name">;
+        Update: Partial<SiteSettingsRow>;
         Relationships: [];
       };
       projects: {
@@ -113,7 +137,7 @@ export type Database = {
       };
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: { get_public_site_settings: { Args: Record<never, never>; Returns: PublicSiteSettings[] } };
     Enums: {
       project_status: "draft" | "published";
       about_skill_category:

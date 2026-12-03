@@ -17,6 +17,7 @@ const paths = {
 } as const;
 
 export type AboutIconKey = keyof typeof paths;
+export const aboutIconKeys = Object.keys(paths) as [AboutIconKey, ...AboutIconKey[]];
 
 export function AboutIcon({ name, className }: { name: AboutIconKey; className?: string }) {
   return (

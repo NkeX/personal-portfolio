@@ -1,3 +1,6 @@
+import type { Json } from "@/lib/supabase/database.types";
+import type { ProjectGalleryImage } from "@/types/project";
+
 export const projectAssetBucket = "portfolio-projects";
 export const maxProjectAssetBytes = 5 * 1024 * 1024;
 export const projectAssetTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
@@ -10,4 +13,17 @@ export function isProjectAssetPath(path: string): boolean {
 
 export function projectAssetUrl(path: string): string | null {
   return isProjectAssetPath(path) ? `/project-media/${path}` : null;
+}
+
+export function adminAssetUrl(path: string | null): string | null {
+  return path && isProjectAssetPath(path) ? `/admin/asset/${path}` : null;
+}
+
+export function readGallery(value: Json): ProjectGalleryImage[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
+      typeof entry.path !== "string" || typeof entry.alt !== "string" || !isProjectAssetPath(entry.path)) return [];
+    return [{ path: entry.path, alt: entry.alt }];
+  });
 }
