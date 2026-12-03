@@ -1,6 +1,6 @@
 # Personal Portfolio
 
-Обновлено 3 декабря 2026 года.
+Обновлено 4 декабря 2026 года.
 
 Персональный сайт-портфолио NkeX. Публичная часть включает главную с Canvas-логотипом, каталог `/works`, страницы `/works/[slug]` и [страницу «Обо мне»](docs/ABOUT-PAGE.md) по адресу `/about`. Каталог, детали работ и профессиональный профиль читают опубликованные данные из Supabase. Для подключения примените миграции и задайте настройки проекта. Вход единственного владельца доступен после настройки Supabase Auth. Панель `/admin` управляет работами, профилем, технологиями, опытом, файлами и настройками сайта.
 
@@ -9,12 +9,12 @@
 ## Локальный запуск
 
 1. Установите Git, Node.js ветки 22 (от 22.13) или 24 и npm 10 или новее.
-2. Клонируйте репозиторий с аккаунтом GitHub, у которого есть доступ. Для работы с этапом 7 переключитесь на его ветку.
+2. Клонируйте репозиторий с аккаунтом GitHub, у которого есть доступ. Для визуальной проверки этапа 8.1 переключитесь на ветку навигации.
 
    ```sh
    git clone https://github.com/NkeX/personal-portfolio.git
    cd personal-portfolio
-   git switch feature/admin-dashboard
+   git switch feature/modern-frame-navigation
    npm ci
    npm run dev
    ```
@@ -40,9 +40,9 @@ npm run start
 - [Архитектура и структура](docs/ARCHITECTURE.md).
 - [Руководство по панели](docs/ADMIN.md), [архитектура админки](docs/ADMIN-ARCHITECTURE.md) и [работа с медиа](docs/MEDIA.md).
 - [Подключение Supabase](docs/SUPABASE.md), [схема базы](docs/DATABASE.md) и [модель доступа](docs/SECURITY.md).
-- [Дизайн главной и портфолио](docs/DESIGN.md).
+- [Дизайн главной и портфолио](docs/DESIGN.md) и [референс Modern Frame](docs/reference/modern-frame/README.md). Панель использует компактный режим до 640 px, чтобы сохранить низкую панель и три пункта на телефонах.
 - [Руководство разработчика](docs/DEVELOPMENT.md).
 - [Переменные окружения](docs/ENVIRONMENT.md).
 - [Архитектурные решения](docs/DECISIONS.md).
 - [Дорожная карта](docs/ROADMAP.md) и [история изменений](CHANGELOG.md).
-- [Правила для Codex](AGENTS.md) и визуальные референсы [главной](docs/reference/homepage-reference.png) и [админ-панели](docs/reference/admin-dashboard-reference.png).
+- [Правила для Codex](AGENTS.md) и визуальные референсы [главной](docs/reference/homepage-reference.png) и [админ-панели](docs/reference/admin/README.md).
