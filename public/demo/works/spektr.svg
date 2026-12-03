@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <path fill="#272337" d="M0 0h960v540H0z"/>
+  <path fill="#eeeadb" d="M159 48h310v444H159z"/>
+  <path fill="#d9d0ef" d="M491 48h310v444H491z"/>
+  <defs>
+    <clipPath id="left"><path d="M159 48h310v444H159z"/></clipPath>
+    <clipPath id="right"><path d="M491 48h310v444H491z"/></clipPath>
+  </defs>
+  <g clip-path="url(#left)" fill="none" stroke="#e84f66" stroke-width="13">
+    <circle cx="412" cy="285" r="118"/><circle cx="425" cy="290" r="144"/><circle cx="438" cy="295" r="170"/><circle cx="451" cy="300" r="196"/>
+  </g>
+  <g clip-path="url(#right)" fill="none" stroke="#644da1" stroke-width="13">
+    <circle cx="538" cy="287" r="118"/><circle cx="525" cy="292" r="144"/><circle cx="512" cy="297" r="170"/><circle cx="499" cy="302" r="196"/>
+  </g>
+  <g fill="#242133" font-family="Arial, sans-serif" font-weight="700">
+    <text x="177" y="113" font-size="41">СПЕКТР</text>
+    <text x="508" y="113" font-size="41">СПЕКТР</text>
+    <text x="177" y="463" font-size="13" letter-spacing="3">ФЕСТИВАЛЬ ЗВУКА</text>
+    <text x="508" y="463" font-size="13" letter-spacing="3">ФЕСТИВАЛЬ ЗВУКА</text>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <path fill="#b9b8a8" d="M0 0h960v540H0z"/>
+  <rect x="102" y="44" width="756" height="452" fill="#ece8db"/>
+  <path stroke="#555b51" d="M140 107h680m-680 97h680m-680 243h680"/>
+  <g fill="#28312b" font-family="Arial, sans-serif">
+    <text x="140" y="86" font-size="19" font-weight="700" letter-spacing="3">КОНТУР</text>
+    <text x="140" y="171" font-size="43" font-weight="700">Архив материалов</text>
+    <text x="140" y="410" font-size="17">Дворы</text>
+    <text x="370" y="410" font-size="17">Переходы</text>
+    <text x="600" y="410" font-size="17">Фасады</text>
+  </g>
+  <path fill="#879385" d="M140 233h220v153H140z"/>
+  <path fill="#b3a68e" d="M370 233h220v153H370z"/>
+  <path fill="#bfc3ad" d="M600 233h220v153H600z"/>
+  <path fill="#d8d8c6" d="m140 386 99-133 121 133zm245 0v-99l80-54v153z"/>
+  <path fill="#4a554b" d="M482 386v-89l108-64v153zm135-12 75-128 100 59v69z"/>
+  <path fill="#899480" d="m692 246 100 59v69H692z"/>
+</svg>

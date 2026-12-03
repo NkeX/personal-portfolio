@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <path fill="#777d70" d="M0 0h960v540H0z"/>
+  <rect x="96" y="44" width="768" height="452" fill="#ece8db"/>
+  <path stroke="#555b51" d="M136 108h688m-688 340h688"/>
+  <g fill="#28312b" font-family="Arial, sans-serif">
+    <text x="136" y="86" font-size="19" font-weight="700" letter-spacing="3">КОНТУР</text>
+    <text x="136" y="172" font-size="40" font-weight="700">Объём</text>
+    <text x="136" y="216" font-size="40" font-weight="700">и плоскость</text>
+    <text x="136" y="477" font-size="12" letter-spacing="2">ПЛАН И РАЗРЕЗ</text>
+  </g>
+  <g stroke="#879282" stroke-width="2">
+    <path d="M136 261h177m-177 18h201m-201 18h190m-190 18h160"/>
+    <path fill="none" d="M464 142h360v268H464zm180 0v268m-180-134h360M559 204h169v144H559z"/>
+  </g>
+  <path fill="none" stroke="#394a3d" stroke-width="3" d="m494 329 145-125 149 63-148 124zm145-125v121l-145 4m145-4 149-58m-148 58v66"/>
+</svg>

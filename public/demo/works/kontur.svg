@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <path fill="#bbb9aa" d="M0 0h960v540H0z"/>
+  <rect x="110" y="52" width="740" height="436" fill="#ece8db"/>
+  <path stroke="#343932" d="M138 113h684m-684 313h684"/>
+  <g fill="#242b26" font-family="Arial, sans-serif">
+    <text x="138" y="94" font-size="21" font-weight="700" letter-spacing="3">КОНТУР</text>
+    <text x="818" y="94" font-size="11" text-anchor="end" letter-spacing="2">ЖУРНАЛ ОБ АРХИТЕКТУРЕ</text>
+    <text x="138" y="190" font-size="53" font-weight="700">Город</text>
+    <text x="138" y="244" font-size="53" font-weight="700">в деталях</text>
+    <text x="140" y="292" font-size="16">Формы и пространства</text>
+    <text x="140" y="454" font-size="12" letter-spacing="2">РЕДАКЦИЯ</text>
+  </g>
+  <path fill="#a5a58e" d="M458 133h364v274H458z"/>
+  <path fill="#d9d4c0" d="m475 406 157-257 141 88v169z"/>
+  <path fill="#39433a" d="M632 149v257h141V237z"/>
+  <path fill="#687063" d="m491 406 90-149 54 32v117z"/>
+  <path stroke="#bfc2ad" stroke-width="2" d="M650 172v221m21-208v208m21-195v195m21-183v183m21-170v170m21-156v156"/>
+</svg>

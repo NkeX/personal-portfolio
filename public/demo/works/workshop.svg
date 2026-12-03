@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <path fill="#d0aa84" d="M0 0h960v540H0z"/>
+  <rect x="204" y="45" width="552" height="450" fill="#f3d9ac"/>
+  <path fill="#9d4933" d="M513 173h160v163H513z"/>
+  <path fill="#d87e45" d="M606 197a102 102 0 1 1-204 0 102 102 0 0 1 204 0z"/>
+  <path fill="#4d483e" d="M489 355h190l-95 110z"/>
+  <g fill="#3a3028" font-family="Arial, sans-serif">
+    <text x="244" y="108" font-size="14" letter-spacing="3">ОТКРЫТЫЕ ЗАНЯТИЯ</text>
+    <text x="242" y="280" font-size="49" font-weight="700">Субботняя</text>
+    <text x="242" y="332" font-size="49" font-weight="700">мастерская</text>
+    <text x="244" y="430" font-size="15">Форма, цвет и композиция</text>
+  </g>
+</svg>
