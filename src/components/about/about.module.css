@@ -6,6 +6,7 @@
   position: relative;
   min-height: 100svh;
   padding: clamp(0.625rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1rem);
+  padding-block-start: calc(var(--public-header-space) + clamp(0.625rem, 2vw, 1.5rem));
   background: linear-gradient(180deg, #19191d, #0d0d0f 32rem, var(--color-home-background));
 }
 
@@ -16,11 +17,6 @@
   border: 1px solid var(--about-line);
   border-radius: 0.75rem;
   background: #101012;
-}
-
-.frame > header {
-  border-radius: 0.7rem 0.7rem 0 0;
-  background: #18181c;
 }
 
 .content {

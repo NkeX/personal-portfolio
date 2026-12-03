@@ -5,6 +5,8 @@ const config: NextConfig = {
   htmlLimitedBots: /.*/,
   experimental: {
     agentUpgrade: false,
+    proxyClientMaxBodySize: "32mb",
+    serverActions: { bodySizeLimit: "32mb" },
   },
 };
 

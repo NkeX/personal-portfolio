@@ -2,10 +2,10 @@ export const siteName = "NkeX";
 
 export type SocialPlatform = "discord" | "telegram" | "github" | "instagram";
 
-type SocialProfile = Readonly<{
+export type SocialProfile = Readonly<{
   platform: SocialPlatform;
   label: string;
-  href: `https://${string}` | null;
+  href: string | null;
 }>;
 
 export const socialProfiles: readonly SocialProfile[] = [
