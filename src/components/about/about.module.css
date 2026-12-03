@@ -1,0 +1,336 @@
+.page {
+  --about-violet: #ba9de8;
+  --about-gold: #d7a16d;
+  --about-teal: #80aea4;
+  --about-line: color-mix(in srgb, var(--color-border) 77%, #0c0c0e);
+  position: relative;
+  min-height: 100svh;
+  padding: clamp(0.625rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1rem);
+  background: linear-gradient(180deg, #19191d, #0d0d0f 32rem, var(--color-home-background));
+}
+
+.frame {
+  position: relative;
+  width: min(100%, 50rem);
+  margin-inline: auto;
+  border: 1px solid var(--about-line);
+  border-radius: 0.75rem;
+  background: #101012;
+}
+
+.frame > header {
+  border-radius: 0.7rem 0.7rem 0 0;
+  background: #18181c;
+}
+
+.content {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(0.75rem, 2vw, 1rem);
+  overflow-wrap: anywhere;
+}
+
+.iconHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-weight: 650;
+}
+
+.iconHeading > svg {
+  align-self: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  color: var(--about-violet);
+}
+
+.sectionTitle {
+  font-size: clamp(1.125rem, 2vw, 1.25rem);
+  line-height: 1.25;
+}
+
+.sectionTitle > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.profile,
+.achievements,
+.empty {
+  border: 1px solid var(--about-line);
+  background: var(--color-surface);
+  border-radius: 0.625rem;
+}
+
+.profile {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.75rem;
+}
+
+.profile h2 {
+  font-size: 0.975rem;
+}
+
+.profession {
+  font-size: 0.875rem;
+  color: var(--color-foreground);
+  font-weight: 550;
+}
+
+.subtitle,
+.paragraphs,
+.empty,
+.achievements ul {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.paragraphs {
+  display: grid;
+  gap: 0.5rem;
+  white-space: pre-line;
+}
+
+.skillGroups {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: 0.325rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--about-line);
+}
+
+.skillGroups h3 {
+  margin-bottom: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.5rem;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--about-line);
+  border-radius: 0.45rem;
+  background: #202024;
+  color: var(--color-foreground);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.chip svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  color: var(--about-violet);
+}
+
+.skill {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.skillDescription {
+  max-width: 31ch;
+  padding-inline: 0.125rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.experienceTitle {
+  margin-bottom: 1rem;
+}
+
+.experienceTitle > svg,
+.position > svg {
+  color: var(--about-gold);
+}
+
+.timeline {
+  --timeline-marker: 0.875rem;
+  --timeline-indent: 2rem;
+  display: grid;
+  list-style: none;
+}
+
+.entry {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: var(--timeline-indent);
+}
+
+.entry:not(:last-child) {
+  padding-bottom: 1.375rem;
+}
+
+.entry:not(:last-child)::after {
+  position: absolute;
+  inset-block: calc(var(--timeline-marker) / 2) calc(var(--timeline-marker) / -2);
+  inset-inline-start: calc(var(--timeline-marker) / 2 + 0.0625rem);
+  width: 1px;
+  background: var(--about-line);
+  content: "";
+}
+
+.entry::before {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.125rem;
+  inset-inline-start: 0.125rem;
+  width: var(--timeline-marker);
+  height: var(--timeline-marker);
+  border: 1px solid var(--about-violet);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #1e172c;
+  background: #8f73bc;
+  content: "";
+}
+
+.entry article {
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.position {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.position > svg {
+  align-self: flex-start;
+  margin-top: 0.225rem;
+}
+
+.company {
+  font-weight: 550;
+}
+
+.location,
+.period {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.location > svg {
+  color: var(--about-teal);
+}
+
+.period > svg {
+  color: var(--color-muted);
+}
+
+.location > svg,
+.period > svg,
+.position > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.achievements {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  background: rgb(23 23 26 / 72%);
+}
+
+.achievements h4 {
+  font-size: 0.875rem;
+}
+
+.achievements ul {
+  display: grid;
+  gap: 0.375rem;
+  white-space: pre-line;
+}
+
+.companyLink {
+  color: var(--about-violet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.empty {
+  padding: 0.85rem;
+}
+
+.retry {
+  margin-top: 0.625rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: var(--color-surface);
+}
+
+.particleBackground,
+.particleBackground canvas,
+.staticParticles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.staticParticles {
+  color: var(--about-violet);
+}
+
+.staticParticles path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.65;
+  opacity: 0.22;
+}
+
+.staticParticles circle {
+  fill: currentColor;
+  opacity: 0.4;
+}
+
+.particleBackground canvas[data-ready] + .staticParticles {
+  display: none;
+}
+
+@media (max-width: 30rem) {
+  .timeline {
+    --timeline-indent: 1.5rem;
+  }
+
+  .iconHeading {
+    gap: 0.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particleBackground canvas {
+    display: none;
+  }
+
+  .particleBackground canvas[data-ready] + .staticParticles {
+    display: block;
+  }
+}

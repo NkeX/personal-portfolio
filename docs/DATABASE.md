@@ -1,16 +1,35 @@
 # База данных
 
-Две миграции этапа 4 описывают схему, доступ и хранилище. Применение и обновление типов описаны в [SUPABASE.md](SUPABASE.md).
+Миграции этапов 4 и 5 описывают схему публичного портфолио, содержимое «Обо мне», доступ и хранилище. Применение и обновление типов описаны в [SUPABASE.md](SUPABASE.md).
 
 | Миграция | Содержимое |
 | --- | --- |
 | [20261203000100_projects.sql](../supabase/migrations/20261203000100_projects.sql) | `public.projects`, enum `project_status`, приватная запись владельца, ограничения, триггер дат, индекс и RLS. |
 | [20261203000200_project_storage.sql](../supabase/migrations/20261203000200_project_storage.sql) | Приватный bucket, ограничения загрузки и политики чтения и управления объектами. |
+| [20261203000300_about_page.sql](../supabase/migrations/20261203000300_about_page.sql) | Профиль, технологии, хронология, ограничения, индексы и RLS. |
 
 ```mermaid
 erDiagram
   AUTH_USERS ||--o| PORTFOLIO_OWNER : "учётная запись владельца"
   PROJECTS ||--o{ STORAGE_OBJECTS : "ссылки в обложке и JSON-галерее"
+  ABOUT_PROFILE ||--o{ ABOUT_SKILLS : "технологии профиля"
+  ABOUT_PROFILE {
+    smallint id PK
+    text display_name
+    project_status status
+  }
+  ABOUT_SKILLS {
+    uuid id PK
+    smallint profile_id FK
+    about_skill_category category
+    boolean is_visible
+  }
+  WORK_EXPERIENCE {
+    uuid id PK
+    date start_date
+    date end_date
+    project_status status
+  }
   AUTH_USERS {
     uuid id PK
   }
@@ -52,5 +71,15 @@ erDiagram
 | `created_at`, `updated_at` | `timestamptz` | Ставятся при вставке. При редактировании обновляется `updated_at`. |
 
 Первичный ключ ускоряет поиск по UUID, уникальный индекс — по slug. Частичный индекс `projects_published_order_idx` покрывает публичную сортировку от новых публикаций к старым по `published_at DESC, id`.
+
+## Таблицы страницы «Обо мне»
+
+| Таблица | Поля и ограничения |
+| --- | --- |
+| `about_profile` | `smallint id` допускает только 1. Обязательное `display_name`, необязательные `professional_title`, `subtitle`, `description`, массив `focus_areas`, `status` по умолчанию `draft`. |
+| `about_skills` | UUID, ссылка `profile_id`, обязательные `name` и `category`, необязательные `icon_key` и `description`, `sort_order` по умолчанию 0, `is_visible` по умолчанию `false`. Удаление профиля каскадно удаляет его технологии. |
+| `work_experience` | UUID, обязательная `position` и `start_date`, необязательные `company`, `location`, `work_type`, `end_date`, `description`, `company_url` и `sort_order`. `achievements` и `technologies` — массивы текста. Для опубликованной записи требуется дата окончания или `is_current`. `status` по умолчанию `draft`. |
+
+Триггеры всех трёх таблиц выставляют `created_at` и `updated_at`. Частичные индексы поддерживают сортировку видимых технологий и опубликованного опыта. Ключ иконки ограничен строкой из латинских букв, цифр и дефиса. Файл миграции содержит полный перечень типов и ограничений.
 
 Изменения схемы добавляйте новой миграцией. Проверяйте её на пустом тестовом экземпляре и на экземпляре предыдущей версии с тестовыми данными. Обновляйте типы SDK и запускайте проверки доступа после изменения таблицы, триггеров или политик.
