@@ -1,50 +1,20 @@
-# Архитектура
+# Architecture
 
-Обновлено 4 декабря 2026 года.
+The Next.js App Router serves the public portfolio and single-owner console. Server Components fetch public content with the Supabase publishable key. Server Actions validate form data with Zod, authenticate the owner and write through owner-scoped Supabase policies. Route Handlers deliver project media and record visitor events.
 
-## Публичная часть
-
-```mermaid
-flowchart LR
-    Browser["Браузер"] --> Home["Главная и Canvas-логотип"]
-    Browser --> Works["/works и /works/[slug]"]
-    Browser --> About["/about"]
-    About --> AboutRepository["Серверный репозиторий профиля"]
-    AboutRepository --> Database
-    Works --> Repository["Серверный репозиторий"]
-    Repository --> Database["Supabase Data API и RLS"]
-    Browser --> Media["/project-media/…"]
-    Media --> Database
-    Media --> Storage["Приватный Supabase Storage"]
-```
-
-| Путь | Назначение |
+| Route | Responsibility |
 | --- | --- |
-| `src/app/[lang]/layout.tsx`, `src/app/globals.css` | Публичный язык документа, глобальная типографика, токены и общий контейнер. |
-| `src/app/[lang]/(site)/layout.tsx`, `src/components/layout/header.tsx` | Постоянный layout публичной группы и клиентский компонент «Рейка с прожектором». |
-| `src/app/[lang]/(site)/page.tsx`, `src/components/home/` | Главная, Canvas-логотип и соцсети из `src/config/site.ts`. Предсобранная страница работает без базы. |
-| `src/app/[lang]/(site)/works/`, `src/components/projects/` | Динамический каталог и детальные страницы с фильтрами, галереей, состояниями ошибки и пустого списка. |
-| `src/app/[lang]/(site)/about/`, `src/components/about/` | Серверная страница и клиентский Canvas-фон. Профиль, группы технологий и опыт остаются в HTML. |
-| `src/lib/about/repository.ts` | Типизированная выборка опубликованного профиля, навыков и записей опыта. |
-| `src/lib/projects/repository.ts` | Серверное чтение проектов с publishable key, преобразование JSON-галереи и ключей файлов. |
-| `src/lib/supabase/` | Клиент только для сервера и описание типов PostgreSQL. |
-| `src/app/project-media/` | Серверная проверка текущей публикации и ссылки на объект, затем выдача файла с того же домена. |
-| `supabase/migrations/`, `supabase/config.toml` | Схема, RLS, приватный Storage и настройки локального экземпляра. |
+| /ru, /en | Home, portfolio mark, navigation and visible social profiles |
+| /ru/works, /en/works | Published projects and URL-based category filtering |
+| /ru/works/[slug], /en/works/[slug] | Published project, gallery and metadata |
+| /ru/about, /en/about | Published profile, selected technologies and experience |
+| Configured owner path | Login and content administration |
+| /api/hit | First-party visitor event ingestion |
+| /project-media/[...path] | Public media backed by published project references |
+| /sitemap.xml, /robots.txt | Search discovery using the canonical origin |
 
-Layout группы `(site)` сохраняет экземпляр `Header` между переходами через Next.js Link. `usePathname()` определяет текущую ссылку уже в серверном HTML. У `/works` и `/works/[slug]` активен один пункт. Привязка подсветки и пятна к указателю выполняется пассивными слушателями с записью CSS-переменных в requestAnimationFrame. Липкая шапка занимает 57 px в потоке, а scroll-padding оставляет место при переходе к якорям. Административные маршруты используют отдельный layout.
+An unprefixed public request negotiates locale from the preference cookie and Accept-Language. A prefixed URL always specifies its own language. The public home reads only the settings projection for site and social information. A project detail request shares its Supabase read across metadata and page rendering. Publishing and unpublishing do not require a rebuild.
 
-Общий публичный layout также содержит `src/components/site/network-background.tsx`. Canvas сохраняется между переходами. CSS задаёт прозрачность по наличию маркера главной, размещает контент над сетью и ограничивает монохромные стили публичной частью. Статичный SVG доступен до первого кадра и без JavaScript.
+The homepage Canvas components render the mark and background network. They use reduced-motion preferences and stop scheduling frames when the page is hidden. Public content and navigation are server-rendered. Set HOME_NAV_LAYOUT=rail to restore the top navigation on the homepage.
 
-Proxy использует поддерживаемую cookie языка, затем веса Accept-Language. Публичный адрес без префикса получает непостоянный редирект на ru или en. UI-строки загружаются на сервере из src/i18n. В клиент передаются подписи отдельных компонентов. Sitemap и метаданные используют те же пути.
-
-Каталог и детали выполняют запросы при обращении. Серверный клиент использует `no-store`, а React `cache()` переиспользует результаты только внутри текущего рендера. Детальные маршруты больше не перечисляются при сборке. Неизвестный или снятый с публикации slug получает HTTP 404. Метаданные разрешаются до начала выдачи HTML. Ссылки на категории сохраняют выбор в URL.
-
-Медиа открываются по локальному адресу. Браузер получает файл с `Cache-Control: private, no-store`. Изображения ниже первого экрана используют lazy loading, а заданные пропорции сохраняют размер области до загрузки. Next Image выключает встроенное преобразование для этих оригиналов, поскольку оптимизатор может повторно отдать закэшированный файл. Для загрузок этапа 7 следует заранее ограничивать разрешение и оптимизировать изображение. Модель доступа и ограничения CDN описаны в [SECURITY.md](SECURITY.md).
-
-Профиль читается при каждом новом запросе через существующий публичный клиент, без общего кэша. Права записи остаются у модели владельца. Схема и представление описаны в [ABOUT-PAGE.md](ABOUT-PAGE.md).
-
-## Авторизация и панель владельца · этапы 6–7
-
-`/<ADMIN_PATH>/login` отправляет пароль в Server Action. Она берёт email из серверной конфигурации, вызывает Supabase Auth и после проверки UUID сохраняет сессию через Supabase SSR. `src/proxy.ts` проверяет скрытый адрес, подписывает допуск и обновляет токены в запросах к панели и передаёт cookies в браузер. Защищённые layout, страница и операция выхода используют `requireAdmin()` из `src/lib/admin/auth.ts`. Функция сверяет UUID полученного через `auth.getUser()` пользователя с `ADMIN_USER_ID`. RLS независимо сверяет UUID с `portfolio_private.owner`.
-
-На этапе 7 защищённые Server Actions управляют уже существующими таблицами и приватным Storage через сессию владельца. Главная динамически читает публичную проекцию `site_settings`. Каркас, маршруты и обработка ошибок описаны в [ADMIN-ARCHITECTURE.md](ADMIN-ARCHITECTURE.md). Правила настройки входа описаны в [AUTH.md](AUTH.md).
+The canonical origin supplies localized metadata, hreflang, social cards and the sitemap. The edge-facing host determines whether public responses can be indexed. Share previews use a project cover when available and the site's PNG preview otherwise.

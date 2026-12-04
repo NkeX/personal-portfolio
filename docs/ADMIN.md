@@ -1,36 +1,17 @@
-# Панель управления NkeX
+# Owner console
 
-Откройте `/<ADMIN_PATH>/login` и введите пароль владельца. Email и UUID настраиваются на сервере согласно [AUTH.md](AUTH.md). В боковом меню восемь разделов. На телефоне их открывает кнопка «Меню».
+Open the configured owner path and sign in with the existing Supabase Auth account. The console covers project drafts and publication, private previews, linked media, the About profile, technologies, experience, social settings, translations and visitor reports.
 
-| Раздел | Что можно сделать |
-| --- | --- |
-| Обзор | Посмотреть число работ, публикаций, черновиков, технологий и записей опыта. Открыть последние работы и быстрые действия. |
-| Работы | Искать по названию, фильтровать по категории и статусу, менять сортировку, создавать, редактировать, публиковать, снимать с публикации и удалять. |
-| Обо мне | Изменить имя, специализацию, подзаголовок, описание и направления. Сохранить статус и открыть публичный результат. |
-| Технологии | Добавить или изменить запись, выбрать категорию и иконку, задать порядок и видимость. Перед первой технологией сохраните профиль. |
-| Опыт работы | Добавить должность, даты и достижения, выбрать формат, порядок и статус. Достижения можно перемещать стрелками. |
-| Медиафайлы | Фильтровать библиотеку по работам, увеличивать изображения, загрузить файл в галерею или заменить обложку. |
-| Настройки | Сохранить название сайта, описание и видимость четырёх социальных ссылок. |
+Publish a project after reviewing its public text and media. Unpublishing removes the public detail and media access on the next request. Use the private preview to review drafts. Set the title, category, descriptions, technologies and optional SEO text, then add a cover and accessible gallery captions. Social settings require HTTPS profile URLs without embedded credentials. Disabled profiles stay out of the public URL projection.
 
-## От черновика к публикации
+## Translation workflow
 
-1. В «Работах» нажмите «Добавить работу». Заполните название и краткое описание. Slug предлагается на основе названия с транслитерацией. Его можно изменить вручную. У уже созданной работы смена названия сохраняет прежний slug.
-2. Выберите или перетащите обложку и изображения галереи. Дополните галерею альтернативными подписями и расставьте изображения стрелками. Файлы передаются при сохранении.
-3. Нажмите «Сохранить черновик». Закрытый предпросмотр показывает сохранённую версию. Для публикации новой работы нужна обложка.
-4. После «Опубликовать» работа появляется в публичном каталоге. У снятой с публикации или удалённой работы публичный адрес возвращает HTTP 404. При изменении slug прежний адрес также перестаёт открываться.
-5. Для удаления работы подтвердите действие в диалоге. Если очистка Storage завершилась частично, проверьте незакреплённые файлы в разделе «Медиафайлы».
+Enter Russian source text. When configured, DeepL API Free translates new and changed Cyrillic text to British English during saves or publication. It translates project text, captions, categories and SEO fields, profile text, technology descriptions, experience and the site description. UUIDs, URLs, slugs, file paths and technology names retain their stored values.
 
-## Изменить содержимое профиля и сайта
+The Translations section shows status, editable English fields, retry, quota and a bulk action for existing records. Save only intentional manual corrections. Manual fields take precedence over automatic translations. If the provider is unavailable, the original and the last usable translation are preserved. When no translation exists, the English page uses the source value. Page visits read Supabase and never call DeepL.
 
-Обновите описание профиля, выберите «Опубликовано» и сохраните. У технологий включайте «Показывать на сайте» для видимых записей. Навыки становятся видны после публикации связанного профиля. У опыта укажите обе даты или отметьте «Настоящее время». Числовой порядок имеет приоритет перед обычной сортировкой по дате.
+Keep DEEPL_API_KEY server-only. The optional DEEPL_API_URL and DEEPL_TARGET_LANG default to the Free HTTPS endpoint and EN-GB. The integration accepts only the Free endpoint and target. The quota view reports the allowance returned by DeepL for the configured account.
 
-В «Настройках» введите HTTPS-адрес соответствующей социальной сети и включите видимость. Отключение скрывает ссылку на главной. Настройки вступают в силу при новом запросе к сайту.
+## Visitor reports
 
-Чтобы освободить связанный файл, сначала уберите его из работы через редактор и сохраните. Перед ручным удалением незакреплённого файла сервер сверяет текущие ссылки. Новые файлы нельзя удалить из библиотеки в первые десять минут после загрузки. [Работа с файлами](MEDIA.md).
-
-
-## Посетители
-
-Раздел «Посетители» показывает четыре показателя, дневную диаграмму и разбивки по страницам, источникам, языкам, устройствам, браузерам и странам. Выберите сегодня, 7, 30 или 90 дней. Границы периода и даты диаграммы указаны в UTC. Страны отображаются при наличии доверенного заголовка хостинга.
-
-Посетитель учитывается один раз за сутки, поэтому сумма за несколько дней отражает уникальных посетителей по дням. «Страниц за визит» — отношение просмотров к этому числу. Доля телефонов считается от просмотров. Переключатель «Не учитывать этот браузер» сохраняет локальную настройку на текущем адресе сайта.
+The Visitors section uses UTC date ranges and shows aggregate views, daily visitors, popular routes and traffic breakdowns. Events respect GPC and DNT. The implementation uses a rotating daily hash, deduplicates visits and omits the raw client IP. The configured database cleanup retains events for 180 days.

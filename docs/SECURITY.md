@@ -1,56 +1,11 @@
-# Безопасность Supabase
+# Security and deployment
 
-## Доступ к данным
+The owner route is controlled by a server-only path segment. A signed internal request gate verifies routing, and the server independently checks the authenticated Supabase user's UUID against ADMIN_USER_ID. Database policies compare it to the owner row. Session cookies are HTTP-only and same-site, with Secure enabled in production. Review the content and media permissions in the migration files.
 
-| Субъект | `public.projects` | Объекты в `portfolio-projects` |
-| --- | --- | --- |
-| Анонимный посетитель | Только опубликованные строки. | Чтение по известному пути, только если файл указан в опубликованной записи. |
-| Обычный пользователь Supabase Auth | Те же права чтения. Политики запрещают изменение записей. | Те же права чтения. Политики запрещают запись и удаление. |
-| Единственный владелец, когда настроен | Чтение и запись, включая черновики. | Чтение и управление файлами в bucket проекта. |
-| Оператор Supabase | Привилегированный доступ для миграций и обслуживания. | Операции обслуживания через защищённые инструменты Supabase. |
+Set an independent random ADMIN_GATE_SECRET and ANALYTICS_SECRET of at least 32 characters. Keep .env.local and backup files out of source control. The application uses the publishable key with scoped access. Keep service-role or secret credentials out of the application environment. Use them only in isolated, authorized maintenance tools.
 
-У `public.projects` включён RLS. Управление доступно только когда `auth.uid()` совпадает с UUID в `portfolio_private.owner`. Приватная таблица имеет первичный ключ с единственным допустимым значением, RLS и отсутствие клиентских прав. Миграция оставляет её пустой. Проверка не использует редактируемые пользователем metadata. На этапе 6 оператор должен записать UUID подтверждённого владельца и задать то же значение в серверном `ADMIN_USER_ID`. Проверка сессии и UUID выполняется серверной `requireAdmin()` в каждой защищённой точке входа.
+Run Next.js on loopback behind the configured HTTPS edge. Give the public application only one canonical origin, https://nkex.win. Keep Supabase Studio, mail capture, PostgreSQL, Docker and developer tooling inaccessible to external clients. The local Supabase CLI can publish service ports on all interfaces. Verify firewall and binding behavior from another device on the intended network before reopening public access. The tunnel should forward only the Next.js port and preserve the canonical Host when serving the canonical site.
 
-## Сессия владельца
+Configure ANALYTICS_ORIGINS with exact permitted origins. Configure ANALYTICS_IP_HEADER and ANALYTICS_COUNTRY_HEADER only for a trusted proxy that overwrites them and when clients cannot reach Next.js directly. Keep ANALYTICS_ALLOW_LOCAL disabled outside local testing. To test through a temporary tunnel, allow its exact origin for the duration of the check and restore the canonical-only allowlist afterwards.
 
-Защищённые маршруты и операция выхода сверяют пользователя Supabase Auth с `ADMIN_USER_ID`. Proxy отвечает за обновление cookie и запрет кэширования. POST-запросы проверяют Origin, а форма входа применяет лимит пяти попыток в минуту на процесс. Для публичного запуска нужен общий лимит на уровне доверенного прокси. Настройка, ограничения и проверка Auth описаны в [AUTH.md](AUTH.md).
-
-## Публичный профиль
-
-У `about_profile`, `about_skills` и `work_experience` свой RLS. Профиль и опыт открываются в статусе `published`. Технология должна быть видимой, и связанный профиль должен быть опубликован. Вставка, обновление и удаление ограничены тем же `portfolio_private.is_owner()`. Пока владелец отсутствует, клиентских прав записи нет.
-
-React выводит описания, достижения и технологии как текст. Ссылки разбираются на сервере и допускают HTTP(S) без встроенных учётных данных. Ключи иконок сопоставляются с локальным фиксированным набором SVG. Записи `draft` и скрытые технологии отсутствуют в HTML и публичном ответе Data API при включённых политиках.
-
-## Доступ к медиа
-
-Bucket `portfolio-projects` приватный, допускает JPEG, PNG, WebP и AVIF, максимальный размер — 5 МиБ. Политики записи ограничивают bucket, владельца и формат имени. На этапе 7 сервер сравнивает фактический тип с MIME, декодирует и пересохраняет файл в WebP. Закрытая выдача черновиков проверяет сессию на каждом запросе.
-
-Для публичного чтения дерева файлов и выдачи signed URLs через клиентские политики разрешений нет. Публичная политика Storage допускает только операцию чтения одного объекта, буквально указанного обложкой или в галерее опубликованного проекта. Next.js дополнительно перечитывает текущую запись через Data API до обращения в Storage. Маршрут передаёт уникальный `cacheNonce` и защищает свой ответ `Cache-Control: private, no-store`. Next Image не передаёт такие URL во встроенный оптимизатор с дисковым кэшем.
-
-Снятие с публикации закрывает страницу и медиа при следующем запросе к сайту. Уже скачанные копии невозможно отозвать. Кэш Storage CDN для прямых запросов может вести себя иначе при включении Smart CDN. Перед таким изменением тарифа проверьте прямой API после снятия публикации и согласуйте стратегию отзыва кэша. Если оператор отдельно выпустит подписанную ссылку, она действует до заданного `expiresIn`. Смена статуса проекта её не отзывает. При включённом Smart CDN ответ может оставаться в кэше и после истечения токена. Публичный маршрут сайта signed URLs не выпускает. [Правила Storage RLS](https://supabase.com/docs/guides/storage/security/access-control) · [Smart CDN и сроки действия URL](https://supabase.com/docs/guides/storage/cdn/smart-cdn).
-
-## CRUD и настройки
-
-Server Actions админки проверяют текущий Origin и вызывают проверку владельца перед запросом через сессионный Supabase-клиент. Удаление запрашивает подтверждение, а обновления сверяют версию записи. Формы проверяются Zod, социальные адреса требуют HTTPS. RLS владеет приватной строкой настроек, а публичный RPC возвращает только видимые ссылки.
-
-## Ключи и ошибки
-
-Публичный серверный клиент Next.js использует только URL проекта и publishable key. Supabase принимает решение о доступе по RLS. Тестовый скрипт получает привилегированный ключ локального стека через стандартный ввод для подготовки и очистки тестовых записей. Все проверки чтения и запретов используют анонимный клиент или сессию обычного пользователя. Запросы публичных страниц не передают cookies владельца в Supabase. Интерфейс показывает нейтральное сообщение при сбое базы. В HTTP-ответы приложения не передаются тексты внутренних SQL-ошибок.
-
-## Проверки этапа 4
-
-- Миграции и SQL-политики выполнены в изолированном PostgreSQL через PGlite с тестовыми схемами `auth` и `storage`. Проверены ограничения, выборки публикаций и черновиков, отказ записи для `anon` и `authenticated` без владельца, доступ настроенного владельца, фильтры по операции Storage и закрытие проекта и файлов после снятия публикации.
-- Для реального Supabase API добавлен [проверочный скрипт](../scripts/test-supabase.mjs). Здесь он не запускался: Supabase CLI не авторизован, локальный Docker/Podman недоступен. Политики Auth, Data API, Storage и поведение CDN в реальном стеке требуют проверки по [инструкции](SUPABASE.md).
-
-
-## Скрытый адрес панели
-
-Proxy обрабатывает секретный путь раньше локализации. Он удаляет входящий заголовок допуска и создаёт краткосрочную подпись HMAC. Внутреннее правило Next.js направляет запрос к файловым маршрутам /admin, где layout, Auth и обработчики повторно проверяют подпись. Обычные запросы к /admin получают тот же 404, что и неизвестные пути. Ответы панели включают no-store, запрет индексации и фреймов, а также Referrer-Policy: no-referrer.
-
-Защита данных опирается на проверку Supabase Auth, UUID владельца и RLS. На хостинге скрытый адрес виден в браузерной истории и может попасть в журналы запросов. Применяйте ограничение доступа и правила журналирования на стороне хостинга.
-
-## Сбор статистики
-
-В базе сохраняются нормализованный путь, язык, хост источника, грубые категории браузера и устройства, опциональная страна и суточный хеш. IP и полный User-Agent участвуют только в вычислении хеша в памяти приложения. Секрет должен быть случайным и находиться только на сервере. Обрабатываются DNT и GPC, отсеиваются боты и любые пути вне списка публичных страниц. Привилегированный ключ в приложении не используется.
-
-Запись через публично вызываемую RPC ограничена проверками полей, частоты и дублей. Поскольку publishable key позволяет вызвать RPC напрямую, статистика не является доказательством реального трафика. Перед публикацией задайте общий лимит на POST /api/hit на доверенном входном прокси. Настройте шлюз так, чтобы клиент не мог подставить заголовки с адресом и страной. Прямые изменения таблицы для anon и authenticated закрыты.
+Use an HTTPS connection to the deployed site. Confirm redirects, owner session, draft and media denial, analytics and index controls through the actual proxy before acceptance. Keep the hidden route out of robots.txt and sitemap.xml. When public access is approved, verify the canonical domain in Google Search Console through the owner's existing account and submit the canonical sitemap. Domain verification may require a DNS change by the owner.
