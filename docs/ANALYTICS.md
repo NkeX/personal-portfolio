@@ -46,3 +46,4 @@ Use `cf-connecting-ip` and `cf-ipcountry` only behind Cloudflare when Next.js is
 | Historical totals differ from breakdowns | Compare recorded visit starts with legacy rows before interpreting the report. |
 
 The opt-out checkbox stores `nkex-ignore` in localStorage for the current browser and origin. An opt-out on the canonical domain does not transfer to a temporary tunnel host. Use the [test matrix](TESTING.md) to verify collection before launch.
+The Next.js handler invokes the ingestion function over a restricted PostgreSQL connection. Direct public RPC calls lack execute privileges.

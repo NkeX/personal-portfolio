@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { analyticsPath } from "@/lib/analytics/paths";
 import { browserDetails, identifyVisitor, referrerHost, visitorLocation } from "@/lib/analytics/visitor";
-import { createPublicSupabaseClient } from "@/lib/supabase/public-client";
+import { securityDatabase } from "@/lib/analytics/ingestion";
 
 export const runtime = "nodejs";
 
@@ -79,10 +79,10 @@ export async function POST(request: Request) {
     const previousHash = identifyVisitor(secret, new Date(now - day).toISOString().slice(0, 10), ip);
     if (!allowHit(hash, now)) return reply;
 
-    await createPublicSupabaseClient().rpc("record_page_view", {
-      p_event_id: payload.eventId, p_path: route.path, p_locale: route.locale, p_referrer_host: referrerHost(payload.referrer, origin),
-      p_country: country, p_device: browser.device, p_browser: browser.browser, p_os: browser.os, p_visitor_hash: hash, p_previous_visitor_hash: previousHash,
-    });
+    await securityDatabase().query("select public.record_page_view($1::uuid,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [
+      payload.eventId, route.path, route.locale, referrerHost(payload.referrer, origin), country,
+      browser.device, browser.browser, browser.os, hash, previousHash,
+    ]);
   } catch {
     // Invalid requests and unavailable telemetry must not affect the public site.
   }

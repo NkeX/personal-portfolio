@@ -34,7 +34,7 @@ Do not edit applied migrations or reset a data-bearing database to apply changes
 | Profile, skills and experience | Public users see published profile and experience, and visible skills attached to a published profile. Owner policies permit the supported edits. |
 | Settings | Only the owner can read raw settings and insert or update the singleton. The public RPCs expose name, description and visible social URLs. |
 | Project assets | Published, exactly referenced objects are readable through Storage policies. Owner policies permit managed objects and orphan cleanup. |
-| Page views | The owner reads rows and report RPCs. The current write RPC is callable by anonymous and authenticated roles. Direct client inserts into the table are unavailable. |
+| Page views | The owner reads rows and report RPCs. The current write RPC is restricted to the server runtime role. Direct client inserts into the table are unavailable. |
 | Owner | Maintained through privileged SQL. The authenticated role can execute `portfolio_private.is_owner()`, which compares `auth.uid()` to the singleton. |
 
 The `get_public_site_settings()` and `get_localized_site_settings(p_locale)` RPCs are security-definer projections. The latter overlays an eligible English description while retaining the same URL visibility. Analytics ingestion uses `record_page_view` with an event UUID; the older overloads remain defined with client execution revoked. `analytics_overview`, `analytics_daily` and `analytics_breakdown` check owner access. The retention function `purge_old_page_views()` is reserved for maintenance.

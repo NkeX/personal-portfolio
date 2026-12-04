@@ -10,3 +10,4 @@ The package manifest still reports `0.1.0`. This entry describes the release can
 - Privacy-aware first-party analytics with fixed IP-based visit windows, event delivery deduplication and initial-visit attribution.
 - Reconstructed technical guides covering setup, data, security, operations and verification.
 - English Open Graph metadata now uses the British English locale.
+- Restricted analytics writes to a dedicated PostgreSQL login and validated publication of dynamic routes.

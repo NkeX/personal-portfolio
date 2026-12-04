@@ -18,7 +18,7 @@ Database URL constraints enforce scheme and basic shape. The console validates c
 
 ## Known operating limits
 
-- The current ingestion RPC has anonymous execute privileges. HTTP Origin, privacy and UA checks protect the Next.js handler, while direct RPC submissions rely on the database signature, constraints and rate limit and can produce synthetic telemetry. The ingestion route validates the shape of the path, not whether a submitted project slug is published. Treat reports as approximate, not billing or security records.
+- Analytics writes require the dedicated nkex_runtime PostgreSQL login. The public roles cannot execute the ingestion function. Dynamic project paths are accepted only for published slugs.
 - Login limiting is process-local and shared across visitors to that process. An edge-based rate policy can supplement it where operated.
 - Trust client-IP and country headers only when trusted ingress overwrites them. A direct client capable of reaching Next.js can otherwise supply them.
 - Local Docker may publish PostgreSQL, Kong, mail and Studio ports on all interfaces. Verify real reachability from a second device and restrict access through trusted local network controls before opening public ingress. Never tunnel these service ports.

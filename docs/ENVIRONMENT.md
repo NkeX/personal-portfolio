@@ -24,3 +24,4 @@ Use the checked-in [template](../.env.example). Copy it once to ignored `.env.lo
 `NODE_ENV` is set by Next.js and enables secure owner cookies in production. Platform-provided `VERCEL` controls proxy-header defaults and `VERCEL_ENV=preview` disables analytics writes. These platform flags are not operator requirements on the documented local/Cloudflare setup.
 
 Local API tests pipe `API_URL`, `PUBLISHABLE_KEY` and `SECRET_KEY` from `supabase status -o env` into test processes. They are CLI outputs, not application variables. Do not copy the local maintenance key into the application environment.
+SECURITY_DATABASE_URL is a server-only PostgreSQL connection URI for the nkex_runtime login. Provision its password through a privileged local psql session using \password nkex_runtime. Use loopback locally or verified TLS for remote connections.
