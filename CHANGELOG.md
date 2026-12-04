@@ -1,11 +1,11 @@
 # Changelog
 
-## 1.0.0 release candidate
+## 1.0.0 — Unreleased
 
-- Bilingual portfolio with localized public routes, metadata, share previews and search discovery.
-- Owner console for projects, media, About content, social settings, stored translations and visitor reports.
-- DeepL API Free workflow for automatic, bulk and manual translation management.
-- First-party visitor analytics counts one visit per IP in a two-hour window and records page views separately. Daily IP hashes rotate and the proxy-origin allowlist remains separate.
-- Analytics deduplicates view deliveries by event ID, reports visit attribution from the first view, and recognizes major mobile and in-app browsers.
-- Six prepared local drafts, including a portfolio entry with screenshots of the live local application.
-- Deployment, database, security and verification guidance.
+The package manifest still reports `0.1.0`. This entry describes the release candidate and does not announce a release.
+
+- Bilingual server-rendered portfolio, category-filtered catalog, project details, About and localized discovery metadata.
+- Single-owner console with revision-aware project and content editing, draft previews, normalized private media and site settings.
+- Stored English translations with DeepL API Free, manual overrides, bulk backfill and quota reporting.
+- Privacy-aware first-party analytics with fixed IP-based visit windows, event delivery deduplication and initial-visit attribution.
+- Reconstructed technical guides covering setup, data, security, operations and verification.

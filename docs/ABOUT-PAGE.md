@@ -1,5 +1,5 @@
 # About page
 
-About presents a profile panel and a vertical work timeline. The profile includes the owner's specialization, introduction, areas of focus and visible technologies. Experience is shown in chronological order with roles, location, dates and achievements. The English route uses stored translations with source fallback.
+About composes a profile panel and a vertical timeline. The profile includes specialization, introduction, focus areas and visible technologies. Experience presents roles, location, dates and achievements. Explicit sort order takes priority, with descending start dates used otherwise. Both content blocks render through the About repository on an explicit language route.
 
-Public users see only published profile and experience data and visible technologies permitted by the content policies. The owner edits the content through the console. The page uses a single main heading, semantic panel headings and decorative inline SVG icons.
+Use the [console](ADMIN.md) to publish the profile and show selected technologies. Publish finished experience entries individually. The English route reads stored translations and falls back per field. Public access follows [row policies](DATABASE.md). The page uses a single main heading, semantic panel headings and decorative inline SVG icons. See [visual design](DESIGN.md) and [content fields](DATA-MODEL.md).

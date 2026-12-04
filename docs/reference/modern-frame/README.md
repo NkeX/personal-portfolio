@@ -1,2 +1,3 @@
-# Modern Frame — navigation reference
-Open index.html in a browser. The three links switch demo states using URL hashes. The main content is only a placeholder. Integrate the navigation into the existing public layout using real Next.js routes, existing brand asset and route-aware active state. Do not copy the demo page or modify unrelated content, backgrounds or admin. No external dependencies.
+# Modern Frame navigation reference
+
+Open [index.html](index.html) locally to inspect the static navigation prototype. Links show demo states through URL fragments. This asset is retained for comparison. The production design and home rollback option are documented in the [design guide](../../DESIGN.md).

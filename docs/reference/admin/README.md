@@ -1,2 +1,3 @@
-# NkeX — визуальные референсы этапа 7
-Откройте index.html в браузере. Боковое меню ведёт на остальные макеты. editor.html — редактор работы. Все данные демонстрационные, кнопки сохранения не выполняют операции. Это статические HTML/CSS-макеты, не production-код. Использовать как визуальный ориентир, адаптировать к существующей архитектуре и ТЗ. Цвета: фон #0d0d0f, панели #151517, границы #29292d, акцент #e77c69.
+# Owner console visual reference
+
+Open [index.html](index.html) locally to browse static views. The sidebar links to the list and content examples. [editor.html](editor.html) illustrates project editing, and [style.css](style.css) defines the mockup palette. Example data and buttons illustrate appearance only. Implement functionality using the [owner console architecture](../../ARCHITECTURE.md) and refer to [current design values](../../DESIGN.md) for the implemented interface.

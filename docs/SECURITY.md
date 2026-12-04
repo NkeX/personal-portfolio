@@ -1,11 +1,25 @@
-# Security and deployment
+# Security model
 
-The owner route is controlled by a server-only path segment. A signed internal request gate verifies routing, and the server independently checks the authenticated Supabase user's UUID against ADMIN_USER_ID. Database policies compare it to the owner row. Session cookies are HTTP-only and same-site, with Secure enabled in production. Review the content and media permissions in the migration files.
+## Boundaries and enforcement
 
-Set an independent random ADMIN_GATE_SECRET and ANALYTICS_SECRET of at least 32 characters. Keep .env.local and backup files out of source control. The application uses the publishable key with scoped access. Keep service-role or secret credentials out of the application environment. Use them only in isolated, authorized maintenance tools.
+Public requests have anonymous Supabase access to published content and projected settings. The owner console combines the [signed route gate and Supabase Auth](AUTH.md) with RLS. Authentication and authorization remain independent of URL knowledge. The public media handler and Storage policy both check publication and exact object references. Owner-only media uses a separate handler.
 
-Run Next.js on loopback behind the configured HTTPS edge. Give the public application only one canonical origin, https://nkex.win. Keep Supabase Studio, mail capture, PostgreSQL, Docker and developer tooling inaccessible to external clients. The local Supabase CLI can publish service ports on all interfaces. Verify firewall and binding behavior from another device on the intended network before reopening public access. The tunnel should forward only the Next.js port and preserve the canonical Host when serving the canonical site.
+Render text using React’s escaping. Server Actions validate through Zod and shared validators, require the owner and check the request origin for mutations. The origin helper prefers the first `X-Forwarded-Host` value when present; the edge must set or strip untrusted forwarding headers. Keep the Next.js origin on loopback. Next.js applies 32 MiB limits to proxied bodies and Server Actions; the [media pipeline](MEDIA.md) imposes narrower constraints.
 
-Configure ANALYTICS_ORIGINS with exact permitted origins. Configure ANALYTICS_IP_HEADER and ANALYTICS_COUNTRY_HEADER only for a trusted proxy that overwrites them and when clients cannot reach Next.js directly. Keep ANALYTICS_ALLOW_LOCAL disabled outside local testing. To test through a temporary tunnel, allow its exact origin for the duration of the check and restore the canonical-only allowlist afterwards.
+Responses apply `nosniff`, `X-Frame-Options: DENY` and a referrer policy. Owner responses request no indexing and use `no-referrer` and `private, no-store`. The repo does not define a site-wide CSP. HTTPS termination and additional edge policy belong to the operator.
 
-Use an HTTPS connection to the deployed site. Confirm redirects, owner session, draft and media denial, analytics and index controls through the actual proxy before acceptance. Keep the hidden route out of robots.txt and sitemap.xml. When public access is approved, verify the canonical domain in Google Search Console through the owner's existing account and submit the canonical sitemap. Domain verification may require a DNS change by the owner.
+## Secrets, privacy and logging
+
+Store owner identifiers, HMAC secrets and provider credentials only in protected server configuration. The application uses a publishable key and does not require a service-role key. Use elevated Supabase credentials only in isolated maintenance tools. Preserve the environment template without values and keep backups outside Git. Redact route segments and tokens from logs, including proxy logs which are outside Next.js logging rules.
+
+[Analytics](ANALYTICS.md) stores truncated daily keyed IP hashes, coarse user-agent categories and optional country and source host. It respects DNT, GPC and browser opt-out, and omits raw IP, raw User-Agent and full referrer URLs. The language preference cookie is separate. [DeepL](LOCALIZATION.md) receives selected source text when the owner edits or backfills it. Confirm content can be sent to a third party before processing confidential text.
+
+Database URL constraints enforce scheme and basic shape. The console validates complete URLs and rejects embedded credentials. For social links, the public reader also rejects credentials. Privileged SQL imports should use the same validation rules.
+
+## Known operating limits
+
+- The current ingestion RPC has anonymous execute privileges. HTTP Origin, privacy and UA checks protect the Next.js handler, while direct RPC submissions rely on the database signature, constraints and rate limit and can produce synthetic telemetry. The ingestion route validates the shape of the path, not whether a submitted project slug is published. Treat reports as approximate, not billing or security records.
+- Login limiting is process-local and shared across visitors to that process. An edge-based rate policy can supplement it where operated.
+- Trust client-IP and country headers only when trusted ingress overwrites them. A direct client capable of reaching Next.js can otherwise supply them.
+- Local Docker may publish PostgreSQL, Kong, mail and Studio ports on all interfaces. Verify real reachability from a second device and restrict access through trusted local network controls before opening public ingress. Never tunnel these service ports.
+- A temporary Quick Tunnel URL is public while it runs. Use an isolated origin, disable owner routing if it is outside the check, and stop the process after verification. See [deployment](DEPLOYMENT.md).

@@ -1,27 +1,42 @@
 # NkeX Personal Portfolio
 
-A bilingual portfolio for an independent developer, with a private single-owner console for projects, professional profile, media, translations, site settings and visitor reports.
+NkeX is a Russian and English developer portfolio with a private console for one owner. Visitors can browse published work and professional experience. The owner manages content, media, translations, social links and first-party visit reports.
 
-The application uses Next.js App Router, React, TypeScript, Tailwind CSS and Supabase. It renders public pages in Russian and English and stores source content and translations in PostgreSQL. DeepL API Free is optional for local development.
+The application uses Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4 and Supabase PostgreSQL, Auth and Storage. Sharp normalizes media. DeepL API Free is optional.
 
-## Run locally
+## Get started
 
-Use Node.js 22.13+ or 24, npm 10+, and Docker Desktop for the local Supabase stack.
+Use Git, Node.js 22.13+ within the 22 series or Node.js 24, npm 10+, and Docker with its engine running. Run these commands from the repository root in PowerShell.
 
 ```powershell
 npm ci
 npx.cmd supabase@3.5.0 start
-Copy-Item .env.example .env.local
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npx.cmd supabase@3.5.0 status
+```
+
+Copy the local API URL and publishable key into `.env.local`, following the [environment guide](docs/ENVIRONMENT.md). Keep existing values when reusing a checkout. Apply outstanding migrations with `npx.cmd supabase@3.5.0 db push` after confirming the printed target is local. Configure the [owner account](docs/AUTH.md) to use the console.
+
+```powershell
 npm.cmd run dev -- --hostname 127.0.0.1
 ```
 
-On an existing checkout, keep the current .env.local and apply pending migrations to the local stack with `npx supabase@3.5.0 db push`. Copy the local API URL and publishable key into .env.local before opening the catalog. See the [database guide](docs/DATABASE.md) for owner setup. Open http://localhost:3000 and use /ru or /en to select an explicit language.
+Open `http://localhost:3000/ru` or `http://localhost:3000/en`. A clean database starts without sample content. Home can fall back to built-in settings during an API outage; the catalog and About require the database.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | ESLint with zero permitted warnings |
+| `npm run typecheck` | Generate Next.js route types and run TypeScript |
+| `npm run test:locale` | Locale negotiation tests |
+| `npm run build` | Build and type-check the production application |
+| `npm run start -- --hostname 127.0.0.1` | Serve the built artifact on loopback |
 
 ## Documentation
 
-- [Architecture and public routes](docs/ARCHITECTURE.md)
-- [Database, media and backups](docs/DATABASE.md)
-- [Administration and localization](docs/ADMIN.md)
-- [Security and deployment](docs/SECURITY.md)
-- [Development and release verification](docs/DEVELOPMENT.md)
-- [Product scope](docs/SPEC.md) and [release notes](CHANGELOG.md)
+| Area | Guides |
+| --- | --- |
+| Product and interface | [Specification](docs/SPEC.md), [design](docs/DESIGN.md), [About](docs/ABOUT-PAGE.md) |
+| Code and data | [Architecture](docs/ARCHITECTURE.md), [project structure](docs/PROJECT-STRUCTURE.md), [database](docs/DATABASE.md), [data model](docs/DATA-MODEL.md) |
+| Content | [Owner console](docs/ADMIN.md), [localization](docs/LOCALIZATION.md), [media](docs/MEDIA.md), [analytics](docs/ANALYTICS.md) |
+| Operations | [Environment](docs/ENVIRONMENT.md), [authentication](docs/AUTH.md), [security](docs/SECURITY.md), [deployment](docs/DEPLOYMENT.md), [SEO](docs/SEO.md) |
+| Contribution and verification | [Development](docs/DEVELOPMENT.md), [testing](docs/TESTING.md), [changelog](CHANGELOG.md) |

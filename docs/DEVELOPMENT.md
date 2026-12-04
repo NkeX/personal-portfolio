@@ -1,29 +1,23 @@
-# Development and release verification
+# Development workflow
 
-Install dependencies with npm ci. Use the local Supabase stack and the ignored .env.local template described in the README. Stop the development server before building, then test the exact production artifact on loopback.
+Use the runtime requirements and bootstrap commands in the [README](../README.md). Install exactly the locked dependencies with `npm ci`. Start Docker and use the pinned Supabase CLI. A fresh stack reads `supabase/config.toml`, disables signup and applies migrations with seeding disabled. The owner is provisioned separately.
 
-```powershell
-npm.cmd run lint
-npm.cmd run typecheck
-npm.cmd run test:locale
-npm.cmd run build
-npm.cmd run start -- --hostname 127.0.0.1
-```
+## Working locally
 
-Use the checked-in API tests with a separate local Supabase stack. The About policy test requires an empty about_profile table. Both tests read local credentials through stdin and remove their temporary fixtures.
+Use `npm run dev -- --hostname 127.0.0.1`. The PowerShell helper `scripts/start-local.ps1` starts Docker Desktop if needed, waits for Docker, starts Supabase and starts the dev server on port 3000. Use Ctrl+C to stop the foreground Next.js process. The companion `scripts/stop-local.ps1` recognizes its Next.js dev child and stops the local Supabase stack while retaining data. For independently started production processes, use their own lifecycle controls.
 
-```powershell
-npx.cmd supabase@3.5.0 status -o env | node scripts/test-supabase.mjs
-npx.cmd supabase@3.5.0 status -o env | node scripts/test-about-supabase.mjs
-```
+Before preparing a production build, stop the dev process and run the checks in [testing](TESTING.md). Use `npm run build` and `npm run start -- --hostname 127.0.0.1`. Pass `--port 3100` after the double dash to inspect a separate build when another process owns port 3000. Use a configured hostname consistently in the browser so owner cookies and Origin match.
 
-## Verification checklist
+## Schema and code changes
 
-- Check Home, Works, About and a published project in both languages. Verify locale navigation, focus, reduced motion and keyboard use. Test 320 × 568, 390 × 844, 768 × 1024, 1280 × 720 and 1920 × 1080.
-- Exercise owner login, session renewal, anonymous and non-owner denial, and cross-origin requests. Use temporary records for edit, publish, unpublish and delete. Verify valid uploads, invalid type and size handling, and media visibility.
-- Check social visibility, localization fallback, DeepL quota, failed translation, unchanged-text skips, manual edits and bulk processing. Verify that drafts and disabled URLs stay out of public responses.
-- Send analytics through the trusted proxy, verify privacy signals and deduplication, and compare the console with the stored aggregate.
-- Confirm HTTP statuses, canonical and hreflang tags, social images, sitemap, robots and temporary-host noindex.
-- Profile Canvas and page interactions using representative mobile hardware and connection settings. Local lab measurements are useful for regression checks. Field INP requires real interaction measurements.
+Create a new ordered migration and review `db push --local --dry-run` before applying it. Generate types to a temporary file with `npx.cmd supabase@3.5.0 gen types --local --lang typescript --schema public`. Compare the output before updating `src/lib/supabase/database.types.ts`, which uses curated application contracts. Preserve hand-maintained types and check migration and application revisions together. Never reset a stack containing owner content to troubleshoot a migration.
 
-Review git diff and git status before pushing. Keep checkpoints and environment secrets untracked. Do not merge or create a release tag until acceptance.
+Follow the [project structure](PROJECT-STRUCTURE.md) and keep server-only logic out of client components. Run checks, inspect staged files and confirm that the environment and media backups are excluded from Git. Push the agreed branch without rewriting shared history.
+
+| Symptom | Diagnosis |
+| --- | --- |
+| Port 3000 is occupied | Inspect the owning process or use a different local port. |
+| Home works but Works/About fails | Confirm Supabase is running, the bare URL and publishable key are paired, and migrations match. |
+| Admin path returns 404 | Check configuration format and restart. Direct `/admin` is intentionally unavailable. |
+| Login loops or submits without success | Check Origin/Host agreement, secure cookie transport, owner UUID binding and Auth availability. |
+| Old endpoint or outdated HTML | Check which process owns the port and restart it from the fresh build. |
