@@ -1,5 +1,6 @@
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
-import { publicMetadata } from "@/i18n/metadata";
+import { localePath } from "@/i18n/config";
+import { publicMetadata, siteOrigin } from "@/i18n/metadata";
 import { Hero } from "@/components/home/hero";
 import styles from "@/components/home/home.module.css";
 import { getSiteSettings } from "@/lib/site/settings";
@@ -17,9 +18,15 @@ export async function generateMetadata({ params }: Props) {
 export default async function HomePage({ params }: Props) {
   const lang = await pageLanguage(params);
   const [{ name, profiles }, labels] = await Promise.all([getSiteSettings(lang), getDictionary(lang)]);
+  const origin = siteOrigin();
+  const schema = origin ? JSON.stringify({
+    "@context": "https://schema.org", "@type": "WebSite", name,
+    url: new URL(localePath(lang, "/"), origin).href, inLanguage: lang,
+  }).replace(/</g, "\\u003c") : null;
   const centerNavigation = process.env.HOME_NAV_LAYOUT !== "rail";
   return (
     <div className={styles.page} data-public-home data-home-nav={centerNavigation ? "center" : "rail"}>
+      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema }} />}
       <Hero
         name={name}
         profiles={profiles}
