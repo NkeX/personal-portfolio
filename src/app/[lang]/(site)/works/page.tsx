@@ -3,7 +3,7 @@ import { publicMetadata } from "@/i18n/metadata";
 import { ProjectFilters } from "@/components/projects/project-filters";
 import { ProjectGrid } from "@/components/projects/project-grid";
 import styles from "@/components/projects/projects.module.css";
-import { getProjectCategories, getPublishedProjects } from "@/lib/projects/repository";
+import { getPublishedProjects } from "@/lib/projects/repository";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await pageLanguage(params);
@@ -18,12 +18,15 @@ export default async function WorksPage({
   searchParams: Promise<{ category?: string | string[] }>;
 }) {
   const lang = await pageLanguage(params);
-  const [projects, categories, query, labels] = await Promise.all([
-    getPublishedProjects(),
-    getProjectCategories(),
+  const [projects, query, labels] = await Promise.all([
+    getPublishedProjects(lang),
     searchParams, getDictionary(lang),
   ]);
   const category = typeof query.category === "string" && query.category ? query.category : null;
+  const categories = [...new Map(projects.flatMap(({ category, categoryLabel }) =>
+    category ? [[category, categoryLabel ?? category] as const] : [],
+  ))].sort((a, b) => a[1].localeCompare(b[1], lang));
+
   const filteredProjects = category ? projects.filter((project) => project.category === category) : projects;
 
   return (

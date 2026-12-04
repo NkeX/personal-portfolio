@@ -100,6 +100,8 @@ export function ProjectEditor({ project, base }: { project?: ProjectRow; base: s
         <Field label="Категория"><input name="category" defaultValue={project?.category ?? ""} maxLength={80} /></Field>
         <Field label="Краткое описание"><textarea name="short_description" required minLength={10} maxLength={240} defaultValue={project?.short_description} /></Field>
         <Field label="Полное описание"><textarea name="description" rows={8} maxLength={24000} defaultValue={project?.description ?? ""} /></Field>
+        <Field label="Заголовок SEO"><input name="seo_title" maxLength={100} defaultValue={project?.seo_title ?? ""} /></Field>
+        <Field label="Описание SEO"><textarea name="seo_description" maxLength={240} defaultValue={project?.seo_description ?? ""} /></Field>
         <Field label="Внешняя ссылка"><input name="project_url" type="url" defaultValue={project?.project_url ?? ""} /></Field>
         <Field label="Технологии, по одной на строку"><textarea name="technologies" defaultValue={project?.technologies.join("\n")} maxLength={4000} /></Field>
         <label><input name="is_featured" type="checkbox" defaultChecked={project?.is_featured} /> Избранная работа</label>

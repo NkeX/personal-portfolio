@@ -14,6 +14,9 @@ export type Project = {
   cover_image: string | null;
   gallery: ProjectGalleryImage[];
   category: string | null;
+  categoryLabel: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
   technologies: string[];
   project_url: string | null;
   is_featured: boolean;

@@ -11,15 +11,15 @@ type ProjectPageProps = { params: Promise<{ slug: string; lang: string }> };
 export async function generateMetadata({ params }: ProjectPageProps) {
   const lang = await pageLanguage(params);
   const { slug } = await params;
-  const project = await getPublishedProjectBySlug(slug);
+  const project = await getPublishedProjectBySlug(slug, lang);
   if (!project) notFound();
-  return publicMetadata(lang, `/works/${slug}`, `${project.title} — NkeX`, project.short_description, "article");
+  return publicMetadata(lang, `/works/${slug}`, project.seo_title ?? `${project.title} — NkeX`, project.seo_description ?? project.short_description, "article");
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const lang = await pageLanguage(params);
   const { slug } = await params;
-  const [project, labels] = await Promise.all([getPublishedProjectBySlug(slug), getDictionary(lang)]);
+  const [project, labels] = await Promise.all([getPublishedProjectBySlug(slug, lang), getDictionary(lang)]);
   if (!project) notFound();
   return (
     <main className={`content-container ${styles.detail}`}>

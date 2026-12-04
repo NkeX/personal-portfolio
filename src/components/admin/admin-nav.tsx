@@ -12,6 +12,7 @@ const sections = [
   ["/skills", "‹/›", "Технологии"], ["/experience", "▣", "Опыт работы"],
   ["/media", "▧", "Медиафайлы"], ["/settings", "⚙", "Настройки"],
   ["/visitors", "▥", "Посетители"],
+  ["/translations", "⇄", "Переводы"],
 ] as const;
 
 export function AdminNav({ base }: { base: string }) {

@@ -9,7 +9,7 @@ export function ProjectContent({ project, labels = ru }: { project: Project; lab
     <article>
       <header className={styles.detailIntro}>
         <h1>{project.title}</h1>
-        {project.category && <p className={styles.category}>{project.category}</p>}
+        {project.category && <p className={styles.category}>{project.categoryLabel}</p>}
         <p className={styles.summary}>{project.short_description}</p>
       </header>
       <ProjectMedia

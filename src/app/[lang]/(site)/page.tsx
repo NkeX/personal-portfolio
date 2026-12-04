@@ -10,13 +10,13 @@ type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const lang = await pageLanguage(params);
-  const [{ name, description }, labels] = await Promise.all([getSiteSettings(), getDictionary(lang)]);
+  const [{ name, description }, labels] = await Promise.all([getSiteSettings(lang), getDictionary(lang)]);
   return publicMetadata(lang, "/", `${name} — ${labels.portfolio}`, description ?? labels.worksDescription);
 }
 
 export default async function HomePage({ params }: Props) {
   const lang = await pageLanguage(params);
-  const [{ name, profiles }, labels] = await Promise.all([getSiteSettings(), getDictionary(lang)]);
+  const [{ name, profiles }, labels] = await Promise.all([getSiteSettings(lang), getDictionary(lang)]);
   const centerNavigation = process.env.HOME_NAV_LAYOUT !== "rail";
   return (
     <div className={styles.page} data-public-home data-home-nav={centerNavigation ? "center" : "rail"}>

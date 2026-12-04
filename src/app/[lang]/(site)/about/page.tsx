@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function AboutPage({ params }: Props) {
   const lang = await pageLanguage(params);
-  const [{ profile, skills, experience }, labels] = await Promise.all([getAboutPageData(), getDictionary(lang)]);
+  const [{ profile, skills, experience }, labels] = await Promise.all([getAboutPageData(lang), getDictionary(lang)]);
 
   return (
     <main className={styles.content}>

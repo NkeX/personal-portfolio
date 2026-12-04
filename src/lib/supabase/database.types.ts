@@ -7,7 +7,9 @@ type AnalyticsPeriod = { p_from: string; p_to: string };
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
-type AboutProfileRow = {
+type TranslatableRow = { translations: Json };
+
+type AboutProfileRow = TranslatableRow & {
   id: number;
   display_name: string;
   professional_title: string | null;
@@ -19,7 +21,7 @@ type AboutProfileRow = {
   updated_at: string;
 };
 
-type AboutSkillRow = {
+type AboutSkillRow = TranslatableRow & {
   id: string;
   profile_id: number;
   name: string;
@@ -32,7 +34,7 @@ type AboutSkillRow = {
   updated_at: string;
 };
 
-type WorkExperienceRow = {
+type WorkExperienceRow = TranslatableRow & {
   id: string;
   position: string;
   company: string | null;
@@ -62,7 +64,7 @@ type PublicSiteSettings = {
   instagram_url: string | null;
 };
 
-type SiteSettingsRow = PublicSiteSettings & {
+type SiteSettingsRow = PublicSiteSettings & TranslatableRow & {
   id: number;
   discord_visible: boolean;
   telegram_visible: boolean;
@@ -117,6 +119,9 @@ export type Database = {
           slug: string;
           short_description: string;
           description: string | null;
+          translations: Json;
+          seo_title: string | null;
+          seo_description: string | null;
           cover_image: string | null;
           gallery: Json;
           category: string | null;
@@ -134,6 +139,9 @@ export type Database = {
           slug: string;
           short_description: string;
           description?: string | null;
+          translations?: Json;
+          seo_title?: string | null;
+          seo_description?: string | null;
           cover_image?: string | null;
           gallery?: Json;
           category?: string | null;
@@ -152,6 +160,7 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       get_public_site_settings: { Args: Record<never, never>; Returns: PublicSiteSettings[] };
+      get_localized_site_settings: { Args: { p_locale: string }; Returns: PublicSiteSettings[] };
       record_page_view: {
         Args: {
           p_path: string; p_locale: string; p_referrer_host: string | null; p_country: string | null;

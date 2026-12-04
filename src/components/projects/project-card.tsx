@@ -22,7 +22,7 @@ export function ProjectCard({ project, eager, lang, labels }: {
           unavailable={labels.imageError}
         />
         <div className={styles.cardBody}>
-          {project.category && <p className={styles.category}>{project.category}</p>}
+          {project.category && <p className={styles.category}>{project.categoryLabel}</p>}
           <h2>{project.title}</h2>
           <p className={styles.summary}>{project.short_description}</p>
           <span className={styles.cardAction} aria-hidden="true">

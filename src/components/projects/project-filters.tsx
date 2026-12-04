@@ -7,7 +7,7 @@ import styles from "./projects.module.css";
 type ProjectFiltersProps = {
   lang: Locale;
   labels: Dictionary;
-  categories: string[];
+  categories: [string, string][];
   activeCategory: string | null;
 };
 
@@ -16,14 +16,14 @@ export function ProjectFilters({ categories, activeCategory, lang, labels }: Pro
     <nav aria-label={labels.categories} className={styles.filters}>
       <ul>
         <li><LocaleLink lang={lang} path="/works" prefetch={false} aria-current={activeCategory === null ? "page" : undefined}>{labels.all}<ProjectNavigationStatus label={labels.loading} /></LocaleLink></li>
-        {categories.map((category) => (
+        {categories.map(([category, label]) => (
           <li key={category}>
             <LocaleLink lang={lang} path="/works" query={{ category }}
               aria-current={category === activeCategory ? "page" : undefined}
               prefetch={false}
               scroll={false}
             >
-              {category}
+              {label}
               <ProjectNavigationStatus label={labels.loading} />
             </LocaleLink>
           </li>
