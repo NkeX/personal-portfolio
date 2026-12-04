@@ -1,6 +1,6 @@
 type PageView = {
   id: number; occurred_at: string; path: string; locale: string; referrer_host: string | null;
-  country: string | null; device: string; browser: string; os: string; visitor_hash: string;
+  country: string | null; device: string; browser: string; os: string; visitor_hash: string; starts_visit: boolean | null;
 };
 
 type AnalyticsPeriod = { p_from: string; p_to: string };
@@ -102,7 +102,7 @@ export type Database = {
       };
       page_views: {
         Row: PageView;
-        Insert: Omit<PageView, "id" | "occurred_at"> & { id?: never; occurred_at?: string };
+        Insert: Omit<PageView, "id" | "occurred_at" | "starts_visit"> & { id?: never; occurred_at?: string; starts_visit?: boolean | null };
         Update: Partial<Omit<PageView, "id">>;
         Relationships: [];
       };
@@ -164,7 +164,7 @@ export type Database = {
       record_page_view: {
         Args: {
           p_path: string; p_locale: string; p_referrer_host: string | null; p_country: string | null;
-          p_device: string; p_browser: string; p_os: string; p_visitor_hash: string;
+          p_device: string; p_browser: string; p_os: string; p_visitor_hash: string; p_previous_visitor_hash: string;
         };
         Returns: undefined;
       };

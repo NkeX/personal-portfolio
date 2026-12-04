@@ -14,4 +14,4 @@ Keep DEEPL_API_KEY server-only. The optional DEEPL_API_URL and DEEPL_TARGET_LANG
 
 ## Visitor reports
 
-The Visitors section uses UTC date ranges and shows aggregate views, daily visitors, popular routes and traffic breakdowns. Events respect GPC and DNT. The implementation uses a rotating daily hash, deduplicates visits and omits the raw client IP. The configured database cleanup retains events for 180 days.
+The Visitors section uses UTC date ranges and shows aggregate views, daily visitors, popular routes and traffic breakdowns. Events respect GPC and DNT. A visit starts with the first accepted page view from an IP address. Page views from that IP during the next two hours add to the view total. The next accepted view at or after two hours starts another visit. Devices on the same public IP share a window. The application stores rotating daily hashes and checks the previous day’s hash for visits spanning midnight. Historical rows keep their original counting method. The configured database cleanup retains events for 180 days.

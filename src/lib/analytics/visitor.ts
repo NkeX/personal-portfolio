@@ -1,10 +1,20 @@
 import "server-only";
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 
-export function identifyVisitor(secret: string, day: string, ip: string, agent: string) {
-  const salt = createHmac("sha256", secret).update(day).digest();
-  return createHash("sha256").update(salt).update(ip).update("\0").update(agent).digest("hex").slice(0, 16);
+export function identifyVisitor(secret: string, day: string, ip: string) {
+  return createHmac("sha256", secret).update(`analytics-ip:${day}:${ip}`).digest("hex").slice(0, 16);
+}
+
+function normalizedIp(value: string) {
+  if (isIP(value) === 4) return value;
+  if (isIP(value) !== 6) return null;
+  const host = URL.parse(`http://[${value}]`)?.hostname.slice(1, -1);
+  const mapped = host?.match(/^::ffff:([a-f0-9]+):([a-f0-9]+)$/);
+  if (!mapped) return host ?? null;
+  const high = Number.parseInt(mapped[1], 16);
+  const low = Number.parseInt(mapped[2], 16);
+  return [high >> 8, high & 255, low >> 8, low & 255].join(".");
 }
 
 export function browserDetails(agent: string) {
@@ -26,7 +36,7 @@ export function browserDetails(agent: string) {
 export function visitorLocation(request: Request, local: boolean) {
   const ipHeader = process.env.ANALYTICS_IP_HEADER || (process.env.VERCEL ? "x-vercel-forwarded-for" : null);
   const candidate = ipHeader ? request.headers.get(ipHeader)?.split(",")[0].trim() : local ? "127.0.0.1" : null;
-  const ip = candidate && isIP(candidate) ? candidate : null;
+  const ip = candidate ? normalizedIp(candidate) : null;
 
   const countryHeader = process.env.ANALYTICS_COUNTRY_HEADER || (process.env.VERCEL ? "x-vercel-ip-country" : null);
   const value = countryHeader ? request.headers.get(countryHeader)?.toUpperCase() : null;

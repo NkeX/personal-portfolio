@@ -35,7 +35,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
   const report = await getAnalytics(client, selected);
 
   return <>
-    <Heading title="Посетители" description="Статистика публичного сайта · UTC" />
+    <Heading title="Посетители" description="Статистика публичного сайта · Один визит с IP за 2 часа · UTC" />
     <nav className={styles.periods} aria-label="Период статистики">
       {Object.entries(periods).map(([key, label]) => (
         <Link key={key} href={`${adminPath("/visitors")}?range=${key}`} prefetch={false}

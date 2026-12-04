@@ -5,6 +5,6 @@
 - Bilingual portfolio with localized public routes, metadata, share previews and search discovery.
 - Owner console for projects, media, About content, social settings, stored translations and visitor reports.
 - DeepL API Free workflow for automatic, bulk and manual translation management.
-- First-party visitor analytics with daily deduplication, privacy controls and a separate proxy-origin allowlist.
+- First-party visitor analytics counts one visit per IP in a two-hour window and records page views separately. Daily IP hashes rotate and the proxy-origin allowlist remains separate.
 - Six prepared local drafts, including a portfolio entry with screenshots of the live local application.
 - Deployment, database, security and verification guidance.
