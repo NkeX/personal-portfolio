@@ -9,7 +9,7 @@ const en = {
   portfolio: "Portfolio",
   aboutDescription: "NkeX’s professional profile, technologies, tools and work experience.",
   worksDescription: "NkeX project portfolio.",
-  summary: "A selection of design projects.",
+  summary: "Selected projects. Some commercial work is covered by non-disclosure agreements.",
   social: "Social profiles",
   analyticsNotice: "Anonymous visitor statistics without cookies",
   categories: "Project categories",
