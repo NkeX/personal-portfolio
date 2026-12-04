@@ -16,14 +16,14 @@ type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
 type LocalFile = { key: string; url: string; file: File };
 type GalleryEntry = ({ kind: "existing"; key: string; url: string } | ({ kind: "new" } & LocalFile)) & { alt: string };
 
-export function ProjectEditor({ project }: { project?: ProjectRow }) {
+export function ProjectEditor({ project, base }: { project?: ProjectRow; base: string }) {
   const [title, setTitle] = useState(project?.title ?? "");
   const [slug, setSlug] = useState(project?.slug ?? "");
   const [manualSlug, setManualSlug] = useState(Boolean(project));
   const [keepCover, setKeepCover] = useState(Boolean(project?.cover_image));
   const [cover, setCover] = useState<LocalFile | null>(null);
   const [gallery, setGallery] = useState<GalleryEntry[]>(() => readGallery(project?.gallery ?? []).map(({ path, alt }) => ({
-    kind: "existing", key: path, url: adminAssetUrl(path) ?? "", alt,
+    kind: "existing", key: path, url: adminAssetUrl(base, path) ?? "", alt,
   })));
   const [error, setError] = useState("");
   const urls = useRef(new Set<string>());
@@ -76,7 +76,7 @@ export function ProjectEditor({ project }: { project?: ProjectRow }) {
     if (!data.has("intent")) data.set("intent", "save");
   }
 
-  const coverUrl = cover?.url ?? (keepCover ? adminAssetUrl(project?.cover_image ?? null) : null);
+  const coverUrl = cover?.url ?? (keepCover ? adminAssetUrl(base, project?.cover_image ?? null) : null);
 
   return <AdminForm action={saveProject} prepare={attach}>
     <RevisionFields id={project?.id} version={project?.updated_at} />
@@ -151,7 +151,7 @@ export function ProjectEditor({ project }: { project?: ProjectRow }) {
         <Panel title="Публикация">
           <Publication status={project?.status ?? "draft"} />
           {project && <div className="mt-3"><Link className={styles.secondary} prefetch={false}
-            href={`/admin/works/${project.id}/preview`}>Предпросмотр</Link></div>}
+            href={`${base}/works/${project.id}/preview`}>Предпросмотр</Link></div>}
           {!project && <p className={`${styles.muted} mt-2`}>Сохраните работу, чтобы открыть предпросмотр.</p>}
         </Panel>
       </div>

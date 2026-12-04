@@ -5,15 +5,18 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/admin/actions";
 import styles from "./dashboard.module.css";
+import { useInteractiveForm } from "./use-interactive-form";
 
 const sections = [
-  ["/admin", "▦", "Обзор"], ["/admin/works", "▤", "Работы"], ["/admin/about", "◎", "Обо мне"],
-  ["/admin/skills", "‹/›", "Технологии"], ["/admin/experience", "▣", "Опыт работы"],
-  ["/admin/media", "▧", "Медиафайлы"], ["/admin/settings", "⚙", "Настройки"],
+  ["", "▦", "Обзор"], ["/works", "▤", "Работы"], ["/about", "◎", "Обо мне"],
+  ["/skills", "‹/›", "Технологии"], ["/experience", "▣", "Опыт работы"],
+  ["/media", "▧", "Медиафайлы"], ["/settings", "⚙", "Настройки"],
+  ["/visitors", "▥", "Посетители"],
 ] as const;
 
-export function AdminNav() {
+export function AdminNav({ base }: { base: string }) {
   const pathname = usePathname();
+  const ready = useInteractiveForm();
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const expanded = pathname === menuPath;
 
@@ -24,8 +27,9 @@ export function AdminNav() {
         <button type="button" className={styles.menuToggle} aria-expanded={expanded} aria-controls="admin-menu"
           onClick={() => setMenuPath(expanded ? null : pathname)}>Меню</button>
         <nav id="admin-menu" aria-label="Административные разделы" data-open={expanded}>
-          {sections.map(([href, icon, title]) => {
-            const active = pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
+          {sections.map(([path, icon, title]) => {
+            const href = base + path;
+            const active = pathname === href || (path !== "" && pathname.startsWith(`${href}/`));
             return <Link key={href} href={href} prefetch={false} onClick={() => setMenuPath(null)} aria-current={active ? "page" : undefined}>
               <span aria-hidden="true">{icon}</span>{title}
             </Link>;
@@ -33,7 +37,7 @@ export function AdminNav() {
         </nav>
       </div>
       <form className={styles.logout} action={signOut}>
-        <button type="submit"><span aria-hidden="true">↪</span> Выйти</button>
+        <button type="submit" disabled={!ready}><span aria-hidden="true">↪</span> Выйти</button>
       </form>
     </aside>
   );

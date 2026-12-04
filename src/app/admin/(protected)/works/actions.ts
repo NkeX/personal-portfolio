@@ -1,5 +1,6 @@
 "use server";
 
+import { adminPath } from "@/lib/admin/paths";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -102,7 +103,7 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
   const clean = await cleanupUnused(client, projectId, referencedKeys(current));
   revalidatePath("/admin/works");
   revalidatePath(`/admin/works/${projectId}/edit`);
-  redirect(`/admin/works/${projectId}/edit?saved=${clean ? "1" : "media"}`);
+  redirect(adminPath(`/works/${projectId}/edit?saved=${clean ? "1" : "media"}`));
 }
 
 export async function setProjectStatus(_previous: AdminResult, form: FormData) {
@@ -120,7 +121,7 @@ export async function setProjectStatus(_previous: AdminResult, form: FormData) {
   if (!result.data) return stale;
   revalidatePath("/admin/works");
   revalidatePath(`/admin/works/${id}/edit`);
-  if (view === "editor") redirect(`/admin/works/${id}/edit?saved=${next}`);
+  if (view === "editor") redirect(adminPath(`/works/${id}/edit?saved=${next}`));
   return { notice: next === "published" ? "Работа опубликована." : "Работа снята с публикации." };
 }
 
@@ -137,5 +138,5 @@ export async function deleteProject(_previous: AdminResult, form: FormData) {
 
   const clean = await cleanupUnused(client, id, referencedKeys(result.data));
   revalidatePath("/admin/works");
-  redirect(`/admin/works?deleted=${clean ? "1" : "media"}`);
+  redirect(adminPath(`/works?deleted=${clean ? "1" : "media"}`));
 }

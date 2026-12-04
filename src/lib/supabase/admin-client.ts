@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { adminPath } from "@/lib/admin/paths";
 import type { Database } from "./database.types";
 import { getSupabaseConfig, supabaseFetch } from "./public-client";
 
@@ -17,7 +18,7 @@ export function createAdminSupabaseClient(cookieMethods: CookieMethodsServer) {
     cookies: { ...cookieMethods, encode: "tokens-only" },
     cookieOptions: {
       name: cookieName,
-      path: "/admin",
+      path: adminPath(),
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",

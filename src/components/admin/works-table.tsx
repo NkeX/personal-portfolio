@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { setProjectStatus, deleteProject } from "@/app/admin/(protected)/works/actions";
+import { adminPath } from "@/lib/admin/paths";
 import { adminAssetUrl } from "@/lib/projects/assets";
 import type { Database } from "@/lib/supabase/database.types";
 import { AdminForm, DeleteForm } from "./admin-form";
@@ -17,7 +18,7 @@ export function WorksTable({ projects, compact = false }: { projects: TableProje
   return <div className={styles.table}><table>
     <thead><tr><th>Название</th><th>Категория</th><th>Статус</th>{!compact && <th>Создано</th>}<th>Изменено</th><th>Действия</th></tr></thead>
     <tbody>{projects.map((project) => {
-      const cover = adminAssetUrl(project.cover_image);
+      const cover = adminAssetUrl(adminPath(), project.cover_image);
       return <tr key={project.id}>
         <td><span className={styles.thumb}>{cover && <Image src={cover} alt="" fill unoptimized />}</span>{project.title}</td>
         <td>{project.category ?? "Без категории"}</td>
@@ -26,7 +27,7 @@ export function WorksTable({ projects, compact = false }: { projects: TableProje
         <td><AdminDate value={project.updated_at} /></td>
         <td>
           <div className={styles.chips}>
-            <Link href={`/admin/works/${project.id}/edit`}>Редактировать</Link>
+            <Link href={adminPath(`/works/${project.id}/edit`)}>Редактировать</Link>
             {!compact && <>
               <AdminForm action={setProjectStatus} warn={false}>
                 <RevisionFields id={project.id} version={project.updated_at} />

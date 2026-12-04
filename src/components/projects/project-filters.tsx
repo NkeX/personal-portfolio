@@ -1,28 +1,31 @@
-import Link from "next/link";
+import { LocaleLink } from "@/i18n/locale-link";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionary";
 import { ProjectNavigationStatus } from "./project-navigation-status";
 import styles from "./projects.module.css";
 
 type ProjectFiltersProps = {
+  lang: Locale;
+  labels: Dictionary;
   categories: string[];
   activeCategory: string | null;
 };
 
-export function ProjectFilters({ categories, activeCategory }: ProjectFiltersProps) {
+export function ProjectFilters({ categories, activeCategory, lang, labels }: ProjectFiltersProps) {
   return (
-    <nav aria-label="Категории работ" className={styles.filters}>
+    <nav aria-label={labels.categories} className={styles.filters}>
       <ul>
-        <li><Link href="/works" prefetch={false} aria-current={activeCategory === null ? "page" : undefined}>Все<ProjectNavigationStatus /></Link></li>
+        <li><LocaleLink lang={lang} path="/works" prefetch={false} aria-current={activeCategory === null ? "page" : undefined}>{labels.all}<ProjectNavigationStatus label={labels.loading} /></LocaleLink></li>
         {categories.map((category) => (
           <li key={category}>
-            <Link
-              href={{ pathname: "/works", query: { category } }}
+            <LocaleLink lang={lang} path="/works" query={{ category }}
               aria-current={category === activeCategory ? "page" : undefined}
               prefetch={false}
               scroll={false}
             >
               {category}
-              <ProjectNavigationStatus />
-            </Link>
+              <ProjectNavigationStatus label={labels.loading} />
+            </LocaleLink>
           </li>
         ))}
       </ul>

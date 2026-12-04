@@ -1,0 +1,30 @@
+import { notFound } from "next/navigation";
+import { ProjectContent } from "@/components/projects/project-content";
+import styles from "@/components/projects/projects.module.css";
+import { getPublishedProjectBySlug } from "@/lib/projects/repository";
+import { getDictionary, pageLanguage } from "@/i18n/dictionary";
+import { LocaleLink } from "@/i18n/locale-link";
+import { publicMetadata } from "@/i18n/metadata";
+
+type ProjectPageProps = { params: Promise<{ slug: string; lang: string }> };
+
+export async function generateMetadata({ params }: ProjectPageProps) {
+  const lang = await pageLanguage(params);
+  const { slug } = await params;
+  const project = await getPublishedProjectBySlug(slug);
+  if (!project) notFound();
+  return publicMetadata(lang, `/works/${slug}`, `${project.title} — NkeX`, project.short_description, "article");
+}
+
+export default async function ProjectPage({ params }: ProjectPageProps) {
+  const lang = await pageLanguage(params);
+  const { slug } = await params;
+  const [project, labels] = await Promise.all([getPublishedProjectBySlug(slug), getDictionary(lang)]);
+  if (!project) notFound();
+  return (
+    <main className={`content-container ${styles.detail}`}>
+      <LocaleLink lang={lang} path="/works" className={styles.textLink}>{labels.back}</LocaleLink>
+      <ProjectContent project={project} labels={labels} />
+    </main>
+  );
+}

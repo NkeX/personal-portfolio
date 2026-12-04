@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -18,8 +19,8 @@ export default async function PreviewProject({ params }: { params: Promise<{ id:
 
   return <>
     <Heading title="Предпросмотр" description="Сохранённая версия работы">
-      <Link href={`/admin/works/${data.id}/edit`} className={styles.secondary}>К редактору</Link>
+      <Link href={adminPath(`/works/${data.id}/edit`)} className={styles.secondary}>К редактору</Link>
     </Heading>
-    <Panel><ProjectContent project={toProject(data, adminAssetUrl)} /></Panel>
+    <Panel><ProjectContent project={toProject(data, (path) => adminAssetUrl(adminPath(), path))} /></Panel>
   </>;
 }

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin/auth";
 import styles from "../admin.module.css";
@@ -6,7 +7,7 @@ import { LoginForm } from "./login-form";
 export default async function LoginPage({ searchParams }: {
   searchParams: Promise<{ logout?: string }>;
 }) {
-  if (await getAdminSession()) redirect("/admin");
+  if (await getAdminSession()) redirect(adminPath(""));
   const { logout } = await searchParams;
 
   return (

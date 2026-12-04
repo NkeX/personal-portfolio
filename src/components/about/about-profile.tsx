@@ -1,18 +1,19 @@
+import type { Dictionary } from "@/i18n/dictionary";
 import type { AboutProfile as Profile, AboutSkill } from "@/types/about";
 import { AboutIcon, SkillIcon, type AboutIconKey } from "./about-icon";
 import { AboutText } from "./about-text";
 import styles from "./about.module.css";
 
-const groups: { title: string; icon: AboutIconKey; categories: AboutSkill["category"][] }[] = [
-  { title: "Основные языки программирования", icon: "code", categories: ["primary_language"] },
-  { title: "Другие языки программирования", icon: "code", categories: ["other_language"] },
-  { title: "Фреймворки и библиотеки", icon: "layers", categories: ["frontend", "backend", "framework", "library"] },
-  { title: "Базы данных и серверные технологии", icon: "database", categories: ["database", "infrastructure"] },
-  { title: "Рабочие инструменты", icon: "terminal", categories: ["design", "development_tool", "other"] },
-  { title: "Рабочая среда", icon: "monitor", categories: ["operating_system", "environment"] },
+const groups: { title: keyof Dictionary; icon: AboutIconKey; categories: AboutSkill["category"][] }[] = [
+  { title: "primaryLanguages", icon: "code", categories: ["primary_language"] },
+  { title: "otherLanguages", icon: "code", categories: ["other_language"] },
+  { title: "frameworks", icon: "layers", categories: ["frontend", "backend", "framework", "library"] },
+  { title: "databases", icon: "database", categories: ["database", "infrastructure"] },
+  { title: "developmentTools", icon: "terminal", categories: ["design", "development_tool", "other"] },
+  { title: "environment", icon: "monitor", categories: ["operating_system", "environment"] },
 ];
 
-export function AboutProfile({ profile, skills }: { profile: Profile; skills: AboutSkill[] }) {
+export function AboutProfile({ profile, skills, labels }: { profile: Profile; skills: AboutSkill[]; labels: Dictionary }) {
   const skillGroups = groups
     .map((group) => ({ ...group, skills: skills.filter(({ category }) => group.categories.includes(category)) }))
     .filter((group) => group.skills.length > 0);
@@ -28,7 +29,7 @@ export function AboutProfile({ profile, skills }: { profile: Profile; skills: Ab
       {profile.subtitle?.trim() && <p className={styles.subtitle}>{profile.subtitle}</p>}
       <AboutText text={profile.description} />
       {focusAreas.length > 0 && (
-        <ul className={styles.chips} aria-label="Направления деятельности">
+        <ul className={styles.chips} aria-label={labels.focusAreas}>
           {focusAreas.map((area, index) => <li className={styles.chip} key={index}>{area}</li>)}
         </ul>
       )}
@@ -36,7 +37,7 @@ export function AboutProfile({ profile, skills }: { profile: Profile; skills: Ab
         <div className={styles.skillGroups}>
           {skillGroups.map((group) => (
             <section key={group.title}>
-              <h3 className={styles.iconHeading}><AboutIcon name={group.icon} />{group.title}</h3>
+              <h3 className={styles.iconHeading}><AboutIcon name={group.icon} />{labels[group.title]}</h3>
               <ul className={styles.chips}>
                 {group.skills.map((skill) => (
                   <li className={styles.skill} key={skill.id}>

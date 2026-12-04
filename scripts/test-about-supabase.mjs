@@ -68,11 +68,11 @@ try {
   profileCreated = true;
   success(await setup.from("about_skills").insert([
     { id: visibleId, name: "Visible test skill", category: "primary_language", is_visible: true },
-    { id: hiddenId, name: "Hidden test skill", category: "other_language" },
+    { id: hiddenId, name: "Hidden test skill", category: "other_language", is_visible: false },
   ]), "Create local skills");
   success(await setup.from("work_experience").insert([
     { ...experience, id: publishedId, status: "published" },
-    { ...experience, id: draftId },
+    { ...experience, id: draftId, status: "draft" },
   ]), "Create local experience");
 
   for (const client of [anonymous, standard]) {

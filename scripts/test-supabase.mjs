@@ -85,7 +85,7 @@ try {
     },
     {
       id: draftId, title: "Test draft project", slug: `test-draft-${draftId}`,
-      short_description: "Only used in the isolated API test", cover_image: draftCover,
+      short_description: "Only used in the isolated API test", cover_image: draftCover, gallery: [], status: "draft",
     },
   ]), "Create local test rows");
 

@@ -1,7 +1,9 @@
 "use server";
 
+import { adminPath } from "@/lib/admin/paths";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { localePath, locales } from "@/i18n/config";
 import { z } from "zod";
 import { mutationClient } from "@/lib/admin/mutation";
 import { checked, failed, forbidden, invalid, items, lines, optionalOrder, optionalText, optionalUrl, order, parseFields, requiredText, revision, stale, status, uuid, type AdminResult } from "@/lib/admin/fields";
@@ -65,7 +67,7 @@ export async function saveSkill(_state: AdminResult, form: FormData) {
   if (result.error) return result.error.code === "23503" ? { error: "Сначала сохраните профиль в разделе «Обо мне»." } : failed;
   if (!result.data) return stale;
   revalidatePath("/admin/skills");
-  if (!id) redirect(`/admin/skills?edit=${result.data.id}&saved=1`);
+  if (!id) redirect(adminPath(`/skills?edit=${result.data.id}&saved=1`));
   return saved;
 }
 
@@ -79,7 +81,7 @@ export async function deleteSkill(_state: AdminResult, form: FormData) {
   if (result.error) return failed;
   if (!result.data) return stale;
   revalidatePath("/admin/skills");
-  redirect("/admin/skills?deleted=1");
+  redirect(adminPath("/skills?deleted=1"));
 }
 
 const experienceSchema = z.object({
@@ -119,7 +121,7 @@ export async function saveExperience(_state: AdminResult, form: FormData) {
   if (result.error) return failed;
   if (!result.data) return stale;
   revalidatePath("/admin/experience");
-  if (!id) redirect(`/admin/experience?edit=${result.data.id}&saved=1`);
+  if (!id) redirect(adminPath(`/experience?edit=${result.data.id}&saved=1`));
   return saved;
 }
 
@@ -133,7 +135,7 @@ export async function deleteExperience(_state: AdminResult, form: FormData) {
   if (result.error) return failed;
   if (!result.data) return stale;
   revalidatePath("/admin/experience");
-  redirect("/admin/experience?deleted=1");
+  redirect(adminPath("/experience?deleted=1"));
 }
 
 export async function saveSettings(_state: AdminResult, form: FormData) {
@@ -164,6 +166,6 @@ export async function saveSettings(_state: AdminResult, form: FormData) {
   if (result.error) return result.error.code === "23505" ? stale : failed;
   if (!result.data) return stale;
   revalidatePath("/admin/settings");
-  revalidatePath("/");
+  for (const locale of locales) revalidatePath(localePath(locale));
   return saved;
 }

@@ -1,3 +1,10 @@
+type PageView = {
+  id: number; occurred_at: string; path: string; locale: string; referrer_host: string | null;
+  country: string | null; device: string; browser: string; os: string; visitor_hash: string;
+};
+
+type AnalyticsPeriod = { p_from: string; p_to: string };
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 type AboutProfileRow = {
@@ -91,6 +98,12 @@ export type Database = {
         Update: Partial<WorkExperienceRow>;
         Relationships: [];
       };
+      page_views: {
+        Row: PageView;
+        Insert: Omit<PageView, "id" | "occurred_at"> & { id?: never; occurred_at?: string };
+        Update: Partial<Omit<PageView, "id">>;
+        Relationships: [];
+      };
       site_settings: {
         Row: SiteSettingsRow;
         Insert: Insertable<SiteSettingsRow, "site_name">;
@@ -137,7 +150,20 @@ export type Database = {
       };
     };
     Views: Record<never, never>;
-    Functions: { get_public_site_settings: { Args: Record<never, never>; Returns: PublicSiteSettings[] } };
+    Functions: {
+      get_public_site_settings: { Args: Record<never, never>; Returns: PublicSiteSettings[] };
+      record_page_view: {
+        Args: {
+          p_path: string; p_locale: string; p_referrer_host: string | null; p_country: string | null;
+          p_device: string; p_browser: string; p_os: string; p_visitor_hash: string;
+        };
+        Returns: undefined;
+      };
+      analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; views: number; mobile_views: number }[] };
+      analytics_daily: { Args: AnalyticsPeriod; Returns: { day: string; visitors: number; views: number }[] };
+      analytics_breakdown: { Args: AnalyticsPeriod & { p_dimension: string; p_limit?: number }; Returns: { label: string | null; total: number }[] };
+      purge_old_page_views: { Args: Record<never, never>; Returns: number };
+    };
     Enums: {
       project_status: "draft" | "published";
       about_skill_category:

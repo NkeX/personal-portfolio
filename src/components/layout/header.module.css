@@ -1,123 +1,123 @@
-.site {
-  --frame-top: 24px;
-  --frame-height: 56px;
-  --public-header-space: calc(var(--frame-top) + var(--frame-height));
-}
-
 .header {
+  --nav-padding: 14px;
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
   display: flex;
-  justify-content: center;
-  padding: var(--frame-top) 12px 0;
-  /* Page surfaces extend behind the frame and reserve this space within their own padding. */
-  margin-block-end: calc(-1 * var(--public-header-space));
-  pointer-events: none;
-}
-
-.navigation {
-  display: flex;
-  width: min(100%, 448px);
-  height: var(--frame-height);
-  border: 1px solid #383838;
-  background: #101010;
-  pointer-events: auto;
-}
-
-.brand {
-  position: relative;
-  display: flex;
-  flex: 0 0 70px;
   align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.07em;
+  justify-content: space-between;
+  height: var(--public-nav-height);
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--color-nav-border);
+  background: #000;
 }
 
-.brand::after {
+@supports (backdrop-filter: blur(12px)) {
+  .header {
+    background: var(--color-nav-bg);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.header::after {
   position: absolute;
-  inset-inline-end: 0;
-  width: 1px;
-  height: 28px;
-  background: #333;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: radial-gradient(220px 40px at var(--mx, 0px) 50%, rgb(255 255 255 / 90%), transparent);
+  opacity: 0;
+  transition: opacity 200ms;
+  pointer-events: none;
   content: "";
 }
 
-.links {
-  position: relative;
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  min-width: 0;
+.header[data-spotlight]::after {
+  opacity: 1;
 }
 
-.links a {
+.brand {
+  flex: none;
+  color: #fff;
+  font: 900 1.125rem Arial, sans-serif;
+  letter-spacing: -1px;
+}
+
+.navigation {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #999;
-  font-size: 14px;
-  font-weight: 600;
+  gap: 2px;
+}
+
+.navigation a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  padding-inline: var(--nav-padding);
+  color: var(--color-nav-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
   transition: color 200ms;
 }
 
-.links a:hover,
-.links a:focus-visible,
-.links a[aria-current="page"] {
+.navigation a[aria-current="page"],
+.navigation a:focus-visible {
   color: #fff;
 }
 
-.navigation a:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -4px;
+.navigation a[aria-current="page"] {
+  font-weight: 600;
 }
 
-.indicator {
+.navigation a[aria-current="page"]::after {
   position: absolute;
-  inset-block-end: -1px;
-  inset-inline-start: 0;
-  width: calc(100% / 3);
+  z-index: 1;
+  inset: auto var(--nav-padding) -11px;
   height: 2px;
-  transform: translateX(calc(var(--active-index) * 100%));
-  transition: transform 200ms ease;
-  pointer-events: none;
-}
-
-.indicator::after {
-  display: block;
-  height: 100%;
-  margin-inline: 10px;
+  border-radius: 2px;
   background: #fff;
+  box-shadow: 0 0 12px rgb(255 255 255 / 65%);
   content: "";
 }
 
-@media (max-width: 40rem) {
-  .site {
-    --frame-top: 16px;
-    --frame-height: 52px;
-  }
+.header a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 
-  .brand {
-    flex-basis: 48px;
-    font-size: 21px;
-  }
+.highlight {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--highlight-width, 0px);
+  transform: translateX(var(--highlight-x, 0px));
+  border-radius: 8px;
+  background: var(--color-nav-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 200ms cubic-bezier(.4, 0, .2, 1), width 200ms cubic-bezier(.4, 0, .2, 1), opacity 150ms;
+}
 
-  .links a {
-    font-size: 12px;
-  }
+.navigation[data-highlight] .highlight {
+  opacity: 1;
+}
 
-  .indicator::after {
-    margin-inline: 6px;
+@media (hover: hover) {
+  .header[data-spotlight] .navigation a:hover {
+    color: #fff;
+  }
+}
+
+@media (max-width: 400px) {
+  .header {
+    --nav-padding: 10px;
+    padding-inline: 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .indicator,
-  .links a {
+  .header::after,
+  .navigation a,
+  .highlight {
     transition: none;
   }
 }

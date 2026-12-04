@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { skillCategories } from "@/lib/admin/content-options";
@@ -19,7 +20,7 @@ export default async function AdminSkills({ searchParams }: { searchParams: Prom
 
   return <>
     <Heading title="Технологии" description="Языки, фреймворки и рабочие инструменты">
-      <Link href="/admin/skills#skill-editor" className={styles.button}>Добавить технологию</Link>
+      <Link href={adminPath("/skills#skill-editor")} className={styles.button}>Добавить технологию</Link>
     </Heading>
     {query.deleted === "1" && <p className={`${styles.published} mb-4`} role="status">Технология удалена.</p>}
     <div className={styles.two}>
@@ -31,7 +32,7 @@ export default async function AdminSkills({ searchParams }: { searchParams: Prom
             <td>{skillCategories[item.category]}</td>
             <td className={item.is_visible ? styles.published : styles.muted}>{item.is_visible ? "Видимая" : "Скрытая"}</td>
             <td>{item.sort_order}</td>
-            <td><Link href={`/admin/skills?edit=${item.id}#skill-editor`}>Редактировать</Link></td>
+            <td><Link href={adminPath(`/skills?edit=${item.id}#skill-editor`)}>Редактировать</Link></td>
           </tr>)}</tbody></table>
         </div>}
       </Panel>
