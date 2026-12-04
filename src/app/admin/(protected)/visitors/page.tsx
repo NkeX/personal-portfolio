@@ -12,7 +12,8 @@ const number = new Intl.NumberFormat("ru", { maximumFractionDigits: 1 });
 const names: Partial<Record<Dimension, Record<string, string>>> = {
   locale: { ru: "Русский", en: "Английский" },
   device: { mobile: "Телефоны", tablet: "Планшеты", desktop: "Компьютеры" },
-  browser: { Other: "Другие" },
+  browser: { Chrome: "Google Chrome", Edge: "Microsoft Edge", Other: "Другие" },
+  referrer: { "instagram.com": "Instagram", "facebook.com": "Facebook", "t.me": "Telegram" },
 };
 const countries = new Intl.DisplayNames("ru", { type: "region" });
 
@@ -35,7 +36,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
   const report = await getAnalytics(client, selected);
 
   return <>
-    <Heading title="Посетители" description="Статистика публичного сайта · Один визит с IP за 2 часа · UTC" />
+    <Heading title="Визиты" description="Статистика публичного сайта · Один визит с IP за 2 часа · UTC" />
     <nav className={styles.periods} aria-label="Период статистики">
       {Object.entries(periods).map(([key, label]) => (
         <Link key={key} href={`${adminPath("/visitors")}?range=${key}`} prefetch={false}
@@ -49,23 +50,25 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       const previous = report.comparison;
       const ratio = (value: number, total: number) => total ? value / total : 0;
       const metrics = [
-        ["Посетители", current.visitors, previous.visitors, ""],
+        ["Визиты", current.visitors, previous.visitors, ""],
         ["Просмотры", current.views, previous.views, ""],
         ["Страниц за визит", ratio(current.views, current.visitors), ratio(previous.views, previous.visitors), ""],
-        ["С телефонов", 100 * ratio(current.mobile_views, current.views), 100 * ratio(previous.mobile_views, previous.views), "%"],
+        ["С телефонов", current.measured_visits ? 100 * ratio(current.mobile_visits, current.measured_visits) : null,
+          previous.measured_visits ? 100 * ratio(previous.mobile_visits, previous.measured_visits) : null, "%"],
       ] as const;
 
       return <>
+        {current.measured_visits < current.visitors && <p>В итогах есть исторические визиты. Для них нет разбивки по началу визита.</p>}
         <dl className={styles.metrics}>
           {metrics.map(([label, total, before, suffix]) => <div key={label} className={dashboard.stat}>
-            <dt>{label}</dt><dd><strong>{number.format(total)}{suffix}</strong><small>{comparison(total, before)}</small></dd>
+            <dt>{label}</dt><dd><strong>{total === null ? "—" : `${number.format(total)}${suffix}`}</strong><small>{total === null || before === null ? "Нет данных для сравнения" : comparison(total, before)}</small></dd>
           </div>)}
         </dl>
-        <Panel title="Посетители по дням">
+        <Panel title="Визиты по дням">
           {current.views ? <AnalyticsChart days={report.daily} /> : <p>Данных пока нет</p>}
         </Panel>
         <div className={styles.breakdowns}>
-          {report.sections.map(({ key, title, rows }) => <Panel key={key} title={title}>
+          {report.sections.map(({ key, title, rows }) => <Panel key={key} title={`${title} · ${key === "path" || key === "locale" ? "просмотры" : "визиты"}`}>
             {rows.length ? <ul className={styles.breakdown}>
               {rows.map(({ label, total }) => <li key={label ?? "direct"}>
                 <span>{labelFor(key, label)}</span><strong>{number.format(total)}</strong>

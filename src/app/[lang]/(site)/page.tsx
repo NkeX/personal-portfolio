@@ -1,3 +1,4 @@
+import { PageviewTracker } from "@/components/site/pageview-tracker";
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
 import { localePath } from "@/i18n/config";
 import { publicMetadata, siteOrigin } from "@/i18n/metadata";
@@ -26,6 +27,7 @@ export default async function HomePage({ params }: Props) {
   const centerNavigation = process.env.HOME_NAV_LAYOUT !== "rail";
   return (
     <div className={styles.page} data-public-home data-home-nav={centerNavigation ? "center" : "rail"}>
+      <PageviewTracker path={`/${lang}`} />
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema }} />}
       <Hero
         name={name}

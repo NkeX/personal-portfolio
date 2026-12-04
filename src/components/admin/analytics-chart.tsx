@@ -29,8 +29,8 @@ export function AnalyticsChart({ days }: { days: AnalyticsDay[] }) {
       ))}
     </svg>
     <table className={styles.screenReaderTable}>
-      <caption>Посетители по дням, UTC</caption>
-      <thead><tr><th scope="col">Дата</th><th scope="col">Посетители</th><th scope="col">Просмотры</th></tr></thead>
+      <caption>Визиты по дням, UTC</caption>
+      <thead><tr><th scope="col">Дата</th><th scope="col">Визиты</th><th scope="col">Просмотры</th></tr></thead>
       <tbody>{days.map(({ day, visitors, views }) => <tr key={day}>
         <th scope="row"><time dateTime={day}>{shortDate(day)}</time></th><td>{visitors}</td><td>{views}</td>
       </tr>)}</tbody>

@@ -7,7 +7,7 @@ export type AnalyticsRange = keyof typeof periods;
 const lengths: Record<AnalyticsRange, number> = { today: 1, "7d": 7, "30d": 30, "90d": 90 };
 
 export const dimensions = {
-  path: "Популярные страницы", referrer: "Источники", locale: "Языки",
+  path: "Популярные страницы", referrer: "Источники переходов", locale: "Языки",
   device: "Устройства", browser: "Браузеры", country: "Страны",
 } as const;
 export type Dimension = keyof typeof dimensions;

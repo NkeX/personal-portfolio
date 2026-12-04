@@ -11,7 +11,7 @@ const en = {
   worksDescription: "NkeX project portfolio.",
   summary: "Selected projects. Some commercial work is covered by non-disclosure agreements.",
   social: "Social profiles",
-  analyticsNotice: "Anonymous visitor statistics without cookies",
+  analyticsNotice: "Anonymous visit statistics without cookies",
   categories: "Project categories",
   all: "All",
   details: "View details",

@@ -23,7 +23,12 @@ export function browserDetails(agent: string) {
   const appleTablet = /ipad|Macintosh.*Mobile/i.test(agent);
   const device = appleTablet || /tablet|kindle|silk/i.test(agent) || (/android/i.test(agent) && !/mobile/i.test(agent))
     ? "tablet" : /mobile|iphone|ipod|android/i.test(agent) ? "mobile" : "desktop";
-  const browser = /edge?\/|edgios\/|edga\//i.test(agent) ? "Edge"
+  const browser = /\bInstagram\b/i.test(agent) ? "Instagram"
+    : /\bFBAN\/|\bFBAV\/|\bFB_IAB\//i.test(agent) ? "Facebook"
+    : /\bTelegram(?:\/|\b)/i.test(agent) ? "Telegram"
+    : /\bSamsungBrowser\//i.test(agent) ? "Samsung Internet"
+    : /\bOPR\/|\bOpera(?:\/| Mini| Mobi)/i.test(agent) ? "Opera"
+    : /\b(?:Edge|Edg|EdgiOS|EdgA)\//i.test(agent) ? "Edge"
     : /firefox\/|fxios\//i.test(agent) ? "Firefox"
     : /chrome\/|crios\//i.test(agent) ? "Chrome"
     : /safari\//i.test(agent) ? "Safari" : "Other";

@@ -5,7 +5,7 @@ import { createPublicSupabaseClient } from "@/lib/supabase/public-client";
 
 export const runtime = "nodejs";
 
-const payloadSchema = z.object({ path: z.string().max(512), referrer: z.string().max(1024).default("") }).strict();
+const payloadSchema = z.object({ eventId: z.uuidv4(), path: z.string().max(512), referrer: z.string().max(1024).default("") }).strict();
 const maxBytes = 1024;
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
     if (!allowHit(hash, now)) return reply;
 
     await createPublicSupabaseClient().rpc("record_page_view", {
-      p_path: route.path, p_locale: route.locale, p_referrer_host: referrerHost(payload.referrer, origin),
+      p_event_id: payload.eventId, p_path: route.path, p_locale: route.locale, p_referrer_host: referrerHost(payload.referrer, origin),
       p_country: country, p_device: browser.device, p_browser: browser.browser, p_os: browser.os, p_visitor_hash: hash, p_previous_visitor_hash: previousHash,
     });
   } catch {

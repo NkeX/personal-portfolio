@@ -33,7 +33,7 @@ export default async function Dashboard() {
     <dl className={styles.grid}>
       {numbers.map(([label, total]) => <div key={label} className={styles.stat}><dt><small>{label}</small></dt><dd><strong>{total}</strong></dd></div>)}
     </dl>
-    <Panel title="Посетители за 7 дней">
+    <Panel title="Визиты за 7 дней">
       <p>{visitors.error ? "Статистика недоступна" : new Intl.NumberFormat("ru").format(visitors.data.visitors)}</p>
       <Link href={`${adminPath("/visitors")}?range=7d`} className={styles.textLink}>Открыть статистику посещений</Link>
     </Panel>

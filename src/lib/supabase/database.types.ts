@@ -1,6 +1,6 @@
 type PageView = {
   id: number; occurred_at: string; path: string; locale: string; referrer_host: string | null;
-  country: string | null; device: string; browser: string; os: string; visitor_hash: string; starts_visit: boolean | null;
+  country: string | null; device: string; browser: string; os: string; visitor_hash: string; starts_visit: boolean | null; event_id: string | null;
 };
 
 type AnalyticsPeriod = { p_from: string; p_to: string };
@@ -102,7 +102,7 @@ export type Database = {
       };
       page_views: {
         Row: PageView;
-        Insert: Omit<PageView, "id" | "occurred_at" | "starts_visit"> & { id?: never; occurred_at?: string; starts_visit?: boolean | null };
+        Insert: Omit<PageView, "id" | "occurred_at" | "starts_visit" | "event_id"> & { id?: never; occurred_at?: string; starts_visit?: boolean | null; event_id?: string | null };
         Update: Partial<Omit<PageView, "id">>;
         Relationships: [];
       };
@@ -163,12 +163,12 @@ export type Database = {
       get_localized_site_settings: { Args: { p_locale: string }; Returns: PublicSiteSettings[] };
       record_page_view: {
         Args: {
-          p_path: string; p_locale: string; p_referrer_host: string | null; p_country: string | null;
+          p_event_id: string; p_path: string; p_locale: string; p_referrer_host: string | null; p_country: string | null;
           p_device: string; p_browser: string; p_os: string; p_visitor_hash: string; p_previous_visitor_hash: string;
         };
         Returns: undefined;
       };
-      analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; views: number; mobile_views: number }[] };
+      analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; views: number; mobile_visits: number; measured_visits: number }[] };
       analytics_daily: { Args: AnalyticsPeriod; Returns: { day: string; visitors: number; views: number }[] };
       analytics_breakdown: { Args: AnalyticsPeriod & { p_dimension: string; p_limit?: number }; Returns: { label: string | null; total: number }[] };
       purge_old_page_views: { Args: Record<never, never>; Returns: number };

@@ -1,3 +1,4 @@
+import { PageviewTracker } from "@/components/site/pageview-tracker";
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
 import { publicMetadata } from "@/i18n/metadata";
 import { AboutIcon } from "@/components/about/about-icon";
@@ -22,6 +23,7 @@ export default async function AboutPage({ params }: Props) {
 
   return (
     <main className={styles.content}>
+      <PageviewTracker path={`/${lang}/about`} />
       <h1 className={`${styles.iconHeading} ${styles.sectionTitle}`}>
         <span className={styles.axis}><AboutIcon name="user" /></span>
         {labels.about}

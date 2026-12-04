@@ -1,48 +1,50 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { analyticsOptOutKey, analyticsPath } from "@/lib/analytics/paths";
 
-export function PageviewTracker() {
-  const pathname = usePathname();
-  const lastSent = useRef<string | null>(null);
+let documentEntry = true;
+
+export function PageviewTracker({ path }: { path: string }) {
+  const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!analyticsPath(pathname) || !navigator.sendBeacon) return;
-    if (lastSent.current !== pathname) lastSent.current = null;
+    if (!analyticsPath(path)) return;
 
-    function send() {
-      if (lastSent.current === pathname || navigator.doNotTrack === "1") return;
+    function send(referrer: string) {
+      if (navigator.doNotTrack === "1") return;
       try {
         if (localStorage.getItem(analyticsOptOutKey) !== null) return;
-        const referrer = URL.parse(document.referrer)?.origin ?? "";
-        const payload = JSON.stringify({ path: pathname, referrer });
-        if (navigator.sendBeacon("/api/hit", new Blob([payload], { type: "application/json" }))) lastSent.current = pathname;
+        const payload = JSON.stringify({ eventId: crypto.randomUUID(), path, referrer });
+        const body = new Blob([payload], { type: "application/json" });
+        if (!navigator.sendBeacon?.("/api/hit", body)) {
+          void fetch("/api/hit", { method: "POST", body, keepalive: true }).catch(() => {});
+        }
       } catch {
-        // If browser storage is inaccessible, do not send analytics.
+        // Skip analytics when privacy preferences cannot be read.
       }
     }
 
-    function schedule() {
-      if ("requestIdleCallback" in window) {
-        const idle = window.requestIdleCallback(send, { timeout: 1000 });
-        return () => window.cancelIdleCallback(idle);
-      }
-      const timeout = setTimeout(send, 0);
-      return () => clearTimeout(timeout);
+    function enter() {
+      if (lastPath.current === path) return;
+      lastPath.current = path;
+      const referrer = documentEntry ? URL.parse(document.referrer)?.origin ?? "" : "";
+      documentEntry = false;
+      send(referrer);
     }
 
-    if (document.readyState === "complete") return schedule();
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) send("");
+    }
 
-    let cancel: (() => void) | undefined;
-    function loaded() { cancel = schedule(); }
-    window.addEventListener("load", loaded, { once: true });
+    document.addEventListener("prerenderingchange", enter, { once: true });
+    window.addEventListener("pageshow", restore);
+    if (!("prerendering" in document && document.prerendering)) enter();
     return () => {
-      window.removeEventListener("load", loaded);
-      cancel?.();
+      document.removeEventListener("prerenderingchange", enter);
+      window.removeEventListener("pageshow", restore);
     };
-  }, [pathname]);
+  }, [path]);
 
   return null;
 }

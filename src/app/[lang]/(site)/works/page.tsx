@@ -1,3 +1,4 @@
+import { PageviewTracker } from "@/components/site/pageview-tracker";
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
 import { publicMetadata } from "@/i18n/metadata";
 import { ProjectFilters } from "@/components/projects/project-filters";
@@ -31,6 +32,7 @@ export default async function WorksPage({
 
   return (
     <main className={`content-container ${styles.listing}`}>
+      <PageviewTracker path={`/${lang}/works`} />
       <header className={styles.intro}>
         <h1>
           <span aria-hidden="true">
