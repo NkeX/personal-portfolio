@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getPublishedProjectBySlug(slug, lang);
   if (!project) notFound();
-  return publicMetadata(lang, `/works/${slug}`, project.seo_title ?? `${project.title} — NkeX`, project.seo_description ?? project.short_description, "article");
+  return publicMetadata(lang, `/works/${slug}`, project.seo_title ?? `${project.title} — NkeX`, project.seo_description ?? project.short_description, "article", project.cover_image ?? undefined);
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

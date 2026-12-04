@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { defaultLocale, isLocale, localePath, publicRoute, type Locale } from "@/i18n/config";
+import { siteOrigin } from "@/i18n/metadata";
 import { getDictionary } from "@/i18n/dictionary";
 import { negotiateLocale } from "@/i18n/negotiate";
 import { adminGateHeader, getAdminConfig, signAdminGate } from "@/lib/admin/config";
@@ -61,7 +62,7 @@ export async function proxy(request: NextRequest) {
   if (prefix === "admin") return missing(negotiated);
 
   if (["api", "_next", "project-media"].includes(prefix) || /\.[a-z0-9]+$/i.test(path)) {
-    return NextResponse.next({ request: { headers: requestHeaders } });
+    return searchPolicy(request, NextResponse.next({ request: { headers: requestHeaders } }));
   }
   if (isLocale(prefix)) {
     const localPath = path.slice(prefix.length + 1) || "/";
@@ -69,7 +70,7 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set("x-nkex-page-locale", prefix);
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("Content-Language", prefix);
-    return response;
+    return searchPolicy(request, response);
   }
   if (publicRoute(path)) {
     const destination = request.nextUrl.clone();
@@ -79,6 +80,15 @@ export async function proxy(request: NextRequest) {
     });
   }
   return missing(/^[a-z]{2}(?:-[a-z]{2})?$/i.test(prefix) ? defaultLocale : negotiated);
+}
+
+function searchPolicy(request: NextRequest, response: NextResponse) {
+  const canonical = siteOrigin();
+  const host = request.headers.get("host")?.toLowerCase();
+  if (!canonical || host !== new URL(canonical).host || request.nextUrl.pathname.startsWith("/api/")) {
+    response.headers.set("X-Robots-Tag", "noindex");
+  }
+  return response;
 }
 
 export const config = { matcher: ["/:path*"] };

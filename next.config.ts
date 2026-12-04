@@ -4,6 +4,17 @@ const config: NextConfig = {
   agentRules: false,
   htmlLimitedBots: /.*/,
   logging: { incomingRequests: { ignore: [/^\/[a-z0-9-]{16,64}(?:\/|\?|$)/] } },
+  poweredByHeader: false,
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    }];
+  },
   async rewrites() {
     return {
       beforeFiles: [{
