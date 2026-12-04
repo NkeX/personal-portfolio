@@ -1,4 +1,4 @@
-export const localeSettings = { ru: { openGraph: "ru_RU" }, en: { openGraph: "en_US" } } as const;
+export const localeSettings = { ru: { openGraph: "ru_RU" }, en: { openGraph: "en_GB" } } as const;
 export type Locale = keyof typeof localeSettings;
 export const locales = Object.keys(localeSettings) as Locale[];
 export const defaultLocale: Locale = "en";
