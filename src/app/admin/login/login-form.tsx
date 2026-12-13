@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useInteractiveForm } from "@/components/admin/use-interactive-form";
 import { signIn } from "../actions";
 import styles from "../admin.module.css";
 
 export function LoginForm() {
   const [message, action, pending] = useActionState(signIn, null);
   const [visible, setVisible] = useState(false);
+  const ready = useInteractiveForm();
 
   return (
     <form action={action} className={styles.form} aria-busy={pending}>
@@ -19,6 +21,7 @@ export function LoginForm() {
           autoComplete="current-password"
           placeholder="Пароль"
           required
+          disabled={!ready || pending}
           maxLength={1024}
           aria-describedby={message ? "admin-login-error" : undefined}
         />
@@ -35,7 +38,7 @@ export function LoginForm() {
         </button>
       </div>
       {message && <p id="admin-login-error" className={styles.error} role="alert">{message}</p>}
-      <button type="submit" className={styles.submit} disabled={pending}>
+      <button type="submit" className={styles.submit} disabled={!ready || pending}>
         {pending ? "Входим…" : "Войти"}
       </button>
     </form>

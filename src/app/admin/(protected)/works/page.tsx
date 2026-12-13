@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { Heading, Panel } from "@/components/admin/dashboard";
@@ -41,13 +42,13 @@ export default async function AdminWorks({ searchParams }: {
 
   return <>
     <Heading title="Работы" description="Управление проектами и публикациями">
-      <Link href="/admin/works/new" className={styles.button}>Добавить работу</Link>
+      <Link href={adminPath("/works/new")} className={styles.button}>Добавить работу</Link>
     </Heading>
     {params.deleted && <p className={`${styles.published} mb-4`} role="status">
       {params.deleted === "media" ? "Работа удалена. Проверьте незакреплённые медиафайлы." : "Работа удалена."}
     </p>}
     <Panel title="Все работы">
-      <form className={styles.bar} method="get" action="/admin/works" role="search">
+      <form className={styles.bar} method="get" action={adminPath("/works")} role="search">
         <input aria-label="Поиск по названию" name="q" placeholder="Поиск по названию" defaultValue={term} maxLength={100} />
         <select aria-label="Категория" name="category" defaultValue={category}>
           <option value="">Все категории</option>{categories.map((name) => <option key={name}>{name}</option>)}
@@ -61,12 +62,12 @@ export default async function AdminWorks({ searchParams }: {
         <button type="submit" className={styles.secondary}>Применить</button>
       </form>
       {projects.data.length === 0 && (term || category || status)
-        ? <p className={styles.muted}>Ничего не найдено. <Link className={styles.textLink} href="/admin/works">Сбросить фильтры</Link></p>
+        ? <p className={styles.muted}>Ничего не найдено. <Link className={styles.textLink} href={adminPath("/works")}>Сбросить фильтры</Link></p>
         : <WorksTable projects={projects.data} />}
       {paged && <nav aria-label="Страницы работ" className={`${styles.chips} mt-4`}>
-        {page > 1 && <Link className={styles.secondary} href={{ pathname: "/admin/works", query: { ...queryParams, page: page - 1 } }}>Назад</Link>}
+        {page > 1 && <Link className={styles.secondary} href={{ pathname: adminPath("/works"), query: { ...queryParams, page: page - 1 } }}>Назад</Link>}
         <span>Страница {page}</span>
-        {(projects.count ?? 0) > page * size && <Link className={styles.secondary} href={{ pathname: "/admin/works", query: { ...queryParams, page: page + 1 } }}>Далее</Link>}
+        {(projects.count ?? 0) > page * size && <Link className={styles.secondary} href={{ pathname: adminPath("/works"), query: { ...queryParams, page: page + 1 } }}>Далее</Link>}
       </nav>}
     </Panel>
   </>;

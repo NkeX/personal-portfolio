@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import type { AdminResult } from "@/lib/admin/fields";
 import styles from "./dashboard.module.css";
+import { useInteractiveForm } from "./use-interactive-form";
 
 type AdminAction = (previous: AdminResult, form: FormData) => Promise<AdminResult>;
 
@@ -10,6 +11,7 @@ export function AdminForm({ action, children, className, warn = true, prepare }:
   action: AdminAction; children: ReactNode; className?: string; warn?: boolean; prepare?: (data: FormData) => void;
 }) {
   const [result, dispatch, pending] = useActionState(action, {});
+  const ready = useInteractiveForm();
   const dirty = useRef(false);
   const submitting = useRef(false);
 
@@ -55,7 +57,7 @@ export function AdminForm({ action, children, className, warn = true, prepare }:
       onInput={() => { dirty.current = true; }} onDropCapture={() => { dirty.current = true; }}
       onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest("[data-edit]")) dirty.current = true; }}
       className={className} aria-busy={pending}>
-      <fieldset disabled={pending}>{children}</fieldset>
+      <fieldset disabled={!ready || pending}>{children}</fieldset>
       {pending && <p role="status" className={styles.feedback}>Сохраняем…</p>}
       {!pending && result.error && <p role="alert" className={`${styles.feedback} ${styles.dangerText}`}>{result.error}</p>}
       {!pending && result.notice && <p role="status" className={`${styles.feedback} ${styles.published}`}>{result.notice}</p>}

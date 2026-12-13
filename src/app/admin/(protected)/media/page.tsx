@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -40,7 +41,7 @@ export default async function Media({ searchParams }: {
     </Heading>
     {params.deleted === "1" && <p className={`${styles.published} mb-4`} role="status">Файл удалён.</p>}
     <Panel title="Библиотека">
-      <form className={styles.bar} method="get" action="/admin/media" role="search">
+      <form className={styles.bar} method="get" action={adminPath("/media")} role="search">
         <input name="q" aria-label="Фильтр файлов на странице" placeholder="Фильтр файлов на странице" defaultValue={term} maxLength={100} />
         <select name="project" aria-label="Проект" defaultValue={projectId.data ?? ""}>
           <option value="">Все проекты</option>{projects.data.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
@@ -49,7 +50,7 @@ export default async function Media({ searchParams }: {
       </form>
       {objects.length === 0 ? <p className={styles.muted}>Изображений на этой странице нет.</p> : <div className={styles.mediaGrid}>
         {objects.map(({ object, key }) => {
-          const url = adminAssetUrl(key);
+          const url = adminAssetUrl(adminPath(), key);
           const project = references.get(key.split("/")[1]);
           const inUse = project?.keys.has(key);
           const canDelete = !inUse;
@@ -69,13 +70,13 @@ export default async function Media({ searchParams }: {
         })}
       </div>}
       {(cursor || listed.data.nextCursor) && <nav className={`${styles.chips} mt-4`} aria-label="Страницы библиотеки">
-        {cursor && <Link className={styles.secondary} href={{ pathname: "/admin/media", query: { project: projectId.data, q: term } }}>К началу</Link>}
-        {listed.data.nextCursor && <Link className={styles.secondary} href={{ pathname: "/admin/media", query: { project: projectId.data, q: term, cursor: listed.data.nextCursor } }}>Далее</Link>}
+        {cursor && <Link className={styles.secondary} href={{ pathname: adminPath("/media"), query: { project: projectId.data, q: term } }}>К началу</Link>}
+        {listed.data.nextCursor && <Link className={styles.secondary} href={{ pathname: adminPath("/media"), query: { project: projectId.data, q: term, cursor: listed.data.nextCursor } }}>Далее</Link>}
       </nav>}
     </Panel>
     <div id="media-upload">
       <Panel title="Добавить изображение к работе">
-        {projects.data.length === 0 ? <p>Сначала <Link href="/admin/works/new" className={styles.textLink}>создайте работу</Link>.</p> :
+        {projects.data.length === 0 ? <p>Сначала <Link href={adminPath("/works/new")} className={styles.textLink}>создайте работу</Link>.</p> :
           <AdminForm action={uploadMedia}>
             <Field label="Работа"><select name="id" required defaultValue={projectId.data ?? ""}><option value="">Выберите работу</option>
               {projects.data.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></Field>

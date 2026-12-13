@@ -1,24 +1,33 @@
-# Publishing guide
+# Owner console
 
-[Project overview](../README.md) · [Configure owner access](SETUP.md#owner-access)
+Sign in through the configured [owner path](AUTH.md). The console exposes the following operator workflows.
 
-## Publish a case study
-
-1. Open **Works** in the dashboard and create a draft. Give it a title and a short summary that makes sense on the gallery card.
-2. Check the slug. It forms the last part of the public URL. Keep it stable when updating an existing project.
-3. Add a category, the full description and one technology per line. Include an external link if there is a public destination.
-4. Choose a cover for the grid. Add gallery images in reading order and describe what each image shows. See [upload limits](SETUP.md#database-and-storage).
-5. Save and preview the draft. Check the cover crop, gallery order and links on a narrow screen.
-6. Publish and open the project from the public gallery in a signed-out window. To take a project offline while retaining the record, unpublish it.
-
-## Maintain the rest of the site
-
-| Area | What the owner can change |
+| Section | Supported work |
 | --- | --- |
-| About | Display name, specialty, introduction and areas of work |
-| Skills | Technology names, categories, icons, visibility and order |
-| Experience | Roles, dates, achievement order and publication status |
-| Media | Browse images by project, replace a cover or add gallery items |
-| Settings | Site name, description and visibility of the four social links |
+| Overview | Project counts, recent projects, shortcuts and a seven-day visit total |
+| Works | Browse, filter, create, edit, publish, unpublish, preview and delete projects |
+| Media | Browse objects by project, review linkage, preview and remove eligible unused objects |
+| About | Edit the singleton profile, specialization, introduction and focus areas; choose draft or published state |
+| Skills | Create, edit, order, show, hide and delete technologies within the profile |
+| Experience | Create and edit roles, reorder achievements, configure dates and publication, and delete entries |
+| Settings | Edit site name, description and the four social URL/visibility pairs |
+| Translations | Review status, edit English values, retry, backfill and query remaining quota |
+| Visits | Inspect UTC ranges and visit or view breakdowns, and toggle collection in the current browser |
 
-If a project is missing, clear the category filter and check its publication status. If the project loads without a particular image, verify that the saved record still references the object. See [how media access works](ARCHITECTURE.md#from-file-selection-to-a-public-image).
+## Project publishing workflow
+
+1. Set a title, slug, summary, category and optional full description, technologies, project URL and SEO text. The editor can suggest a slug; the server enforces uniqueness and lowercase alphanumeric segments separated by hyphens.
+   The project form accepts a 2–100 character title, 10–240 character summary, up to 24,000 characters for the full description and up to 240 characters for each gallery alt label. Optional URLs are limited to 2,048 characters and must use HTTP or HTTPS without credentials.
+2. Save as a draft and add a cover and an ordered gallery. Use clear alt text for informative gallery images. Refer to the [media limits and ownership rules](MEDIA.md).
+3. Open the private preview. Publish once content and cover are ready. The console requires a cover to publish. Verify the localized detail routes and take the project offline with Unpublish when necessary.
+4. Use the confirmation UI before deletion. Removing a reference may also delete the file. Removing the project deletes the row before attempting object cleanup.
+
+Mutations compare the submitted `updated_at` revision when editing existing records. Reload a stale form and reapply the intended changes. A failed media cleanup can leave unused files visible in the media library; review linkage before retrying cleanup.
+
+## Profile, experience and settings
+
+Publish the profile before exposing visible skills. Use the visible switch per technology and sort order to set placement. Past published experience requires an end date, current positions leave it blank, and date ordering is checked. Optional URLs are validated. Entries remain private in draft state. See the [About composition](ABOUT-PAGE.md) and [database fields](DATA-MODEL.md).
+
+Settings creates ID 1 on first save. Social URLs require HTTPS and no embedded credentials. A visible platform needs a URL. An off platform is rendered muted with no outbound link. Only supplied and enabled values leave the public settings projection.
+
+For English text, use the [translation workflow](LOCALIZATION.md) after saving source content. See [analytics](ANALYTICS.md) for what the report counts and how the browser opt-out behaves.

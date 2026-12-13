@@ -1,34 +1,57 @@
-# How the portfolio works
+# Architecture
 
-[Project overview](../README.md) · [Data model](DATA-MODEL.md) · [Publishing guide](ADMIN.md)
-
-## Reading a project
-
-A visitor opens `/works`. The [project repository](../src/lib/projects/repository.ts) selects published rows, sorts them by publication date and uses the project ID to break ties. The category filter narrows the gallery. The detail page uses the slug and publication status together, so knowing the slug of a draft does not grant access.
+Next.js owns HTML rendering, route selection and the backend-for-frontend. Supabase owns persistent data, credentials and object storage. The application uses a publishable key for public reads and an owner JWT for protected work. This division makes database authorization apply to both the server integration and direct Supabase clients.
 
 ```mermaid
 flowchart LR
-    V[Visitor] --> P[Public pages]
-    P --> Q[Published records]
-    Q --> D[(PostgreSQL)]
-    V --> M[Media handler]
-    M --> D
-    M --> S[Private Storage]
-    O[Owner] --> C[Dashboard]
-    C --> A[Supabase Auth]
-    C --> D
-    C --> S
+    Browser --> Edge["HTTPS edge"]
+    Edge --> Next["Next.js proxy and App Router"]
+    Next --> Public["Public Server Components"]
+    Next --> Owner["Owner pages and Server Actions"]
+    Next --> Handlers["Media and analytics handlers"]
+    Public --> DB["Supabase PostgreSQL and RLS"]
+    Owner --> Auth["Supabase Auth"]
+    Owner --> DB
+    Owner --> Storage["Private Supabase Storage"]
+    Owner --> DeepL["DeepL API Free"]
+    Handlers --> DB
+    Handlers --> Storage
 ```
 
-## From file selection to a public image
+| Layer | Responsibility |
+| --- | --- |
+| Proxy | Locale negotiation, request-local locale headers, internal owner gate, index policy and localized route rejection. |
+| Server Components | Read repositories, render data and metadata, and keep server credentials and source queries outside the client bundle. |
+| Client Components | Canvas effects, interactive forms, navigation effects, gallery interactions and committed page-view events. |
+| Server Actions | Authenticate, validate with Zod, perform revision-aware writes, translate changed text and clean media when appropriate. |
+| Route Handlers | Deliver public and owner-only media, accept analytics events and generate the default preview PNG. |
+| Database and Storage | Publication and ownership policies, constraints, indexes, projections and report RPCs. |
 
-1. The dashboard accepts a cover and an ordered gallery. The [upload helper](../src/lib/admin/project-storage.ts) validates the file and uses Sharp to produce WebP images. It fits each image inside 2560 × 2560 pixels without enlarging the source.
-2. Storage holds the image bytes under a project-specific key. PostgreSQL holds that key and the gallery metadata.
-3. The [public media handler](../src/app/project-media) checks the project status and the current cover or gallery reference. A missing record or an unlinked image returns 404. A database error is handled separately.
-4. The dashboard has a separate [owner media route](../src/app/admin/asset) so an editor can review a draft before publication.
+| Route | Behavior |
+| --- | --- |
+| `/{ru,en}` | Home, portfolio mark, navigation and visible social profiles |
+| `/{ru,en}/works` | Published catalog; a `category` query parameter carries the filter |
+| `/{ru,en}/works/[slug]` | Published project, gallery and detail metadata |
+| `/{ru,en}/about` | Profile, visible skills and published timeline |
+| `/<ADMIN_PATH>` and child routes | Owner console; internal implementation under `app/admin` |
+| `/api/hit` | First-party event ingestion |
+| `/project-media/[...path]` | Published referenced media |
+| `/sitemap.xml`, `/robots.txt`, `/opengraph-image.png`, `/icon.svg` | Discovery and presentation |
 
-## Editing content
+```mermaid
+sequenceDiagram
+    participant Owner
+    participant Action as Server Action
+    participant DB as Supabase
+    participant T as DeepL API Free
+    Owner->>Action: Submit fields and revision
+    Action->>DB: Verify owner and save source
+    opt Changed translatable text
+        Action->>T: Batch changed text
+        T-->>Action: English translation
+        Action->>DB: Save if revision still matches
+    end
+    Action-->>Owner: Return mutation result
+```
 
-The [owner check](../src/lib/admin/auth.ts) ties the signed-in Supabase user to the configured account. The database also enforces row-level security. The [owner setup](SETUP.md#owner-access) describes how to align those identities.
-
-Public page components read the [profile](../src/lib/about/repository.ts) and [site settings](../src/lib/site/settings.ts) separately. This lets the owner change the homepage links without editing project records.
+Supabase requests use `no-store`, an 8-second deadline and refused redirects. React request memoization shares compatible reads such as project detail data between rendering and metadata. No cross-request content cache delays unpublication. Media is normalized on upload and delivered with access checked at request time. Canvas effects observe reduced motion and page visibility. For the physical layout of these layers, see [project structure](PROJECT-STRUCTURE.md).

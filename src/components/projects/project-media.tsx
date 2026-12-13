@@ -9,10 +9,12 @@ type ProjectMediaProps = {
   alt: string;
   sizes: string;
   eager?: boolean;
+  missing: string;
+  unavailable: string;
   fit?: "cover" | "contain";
 };
 
-export function ProjectMedia({ path, alt, sizes, eager, fit = "contain" }: ProjectMediaProps) {
+export function ProjectMedia({ path, alt, sizes, eager, missing, unavailable, fit = "contain" }: ProjectMediaProps) {
   const [failedPath, setFailedPath] = useState<string | null>(null);
 
   return (
@@ -30,7 +32,7 @@ export function ProjectMedia({ path, alt, sizes, eager, fit = "contain" }: Proje
         />
       ) : (
         <span className={styles.placeholder} aria-hidden={alt === "" || undefined}>
-          {path ? "Изображение недоступно" : "Без обложки"}
+          {path ? unavailable : missing}
         </span>
       )}
     </div>

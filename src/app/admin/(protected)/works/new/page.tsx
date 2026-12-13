@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { Heading } from "@/components/admin/dashboard";
@@ -8,8 +9,8 @@ export default async function NewProject() {
   await requireAdmin();
   return <>
     <Heading title="Редактор работы" description="Работы / Новая работа">
-      <Link href="/admin/works" className={styles.secondary}>К списку работ</Link>
+      <Link href={adminPath("/works")} className={styles.secondary}>К списку работ</Link>
     </Heading>
-    <ProjectEditor />
+    <ProjectEditor base={adminPath()} />
   </>;
 }

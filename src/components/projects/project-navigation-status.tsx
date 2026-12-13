@@ -3,12 +3,12 @@
 import { useLinkStatus } from "next/link";
 import styles from "./projects.module.css";
 
-export function ProjectNavigationStatus() {
+export function ProjectNavigationStatus({ label }: { label: string }) {
   const { pending } = useLinkStatus();
 
   return (
     <span className={styles.navigationStatus} role="status">
-      {pending ? "Загрузка…" : ""}
+      {pending ? label : ""}
     </span>
   );
 }

@@ -15,8 +15,8 @@ export function projectAssetUrl(path: string): string | null {
   return isProjectAssetPath(path) ? `/project-media/${path}` : null;
 }
 
-export function adminAssetUrl(path: string | null): string | null {
-  return path && isProjectAssetPath(path) ? `/admin/asset/${path}` : null;
+export function adminAssetUrl(base: string, path: string | null): string | null {
+  return path && isProjectAssetPath(path) ? `${base}/asset/${path}` : null;
 }
 
 export function readGallery(value: Json): ProjectGalleryImage[] {

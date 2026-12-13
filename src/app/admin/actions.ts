@@ -1,8 +1,10 @@
 "use server";
 
+import { adminPath } from "@/lib/admin/paths";
+
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getAdminUserId, isSameOriginAction, requireAdmin } from "@/lib/admin/auth";
+import { getAdminUserId, isSameOriginAction, requireAdmin, requireAdminGate } from "@/lib/admin/auth";
 import { createRequestAdminClient } from "@/lib/supabase/admin-client";
 import { createPublicSupabaseClient } from "@/lib/supabase/public-client";
 
@@ -29,6 +31,7 @@ function allowLoginAttempt() {
 }
 
 export async function signIn(_previous: string | null, formData: FormData) {
+  await requireAdminGate();
   if (!await isSameOriginAction()) return invalid;
 
   const password = passwordSchema.safeParse(formData.get("password"));
@@ -60,13 +63,13 @@ export async function signIn(_previous: string | null, formData: FormData) {
     return unavailable;
   }
 
-  redirect("/admin");
+  redirect(adminPath(""));
 }
 
 export async function signOut() {
   if (!await isSameOriginAction()) return;
   const client = await requireAdmin(true);
   const { error } = await client.auth.signOut({ scope: "local" });
-  if (error) redirect("/admin/login?logout=unconfirmed");
-  redirect("/admin/login");
+  if (error) redirect(adminPath("/login?logout=unconfirmed"));
+  redirect(adminPath("/login"));
 }

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -21,11 +22,11 @@ export default async function EditProject({ params, searchParams }: {
   const { saved } = await searchParams;
 
   return <>
-    <Heading title="Редактор работы" description={project.title}><Link href="/admin/works" className={styles.secondary}>К списку работ</Link></Heading>
+    <Heading title="Редактор работы" description={project.title}><Link href={adminPath("/works")} className={styles.secondary}>К списку работ</Link></Heading>
     {saved === "1" && <p className={`${styles.published} mb-4`} role="status">Работа сохранена.</p>}
     {saved === "media" && <p className={`${styles.draft} mb-4`} role="status">Работа сохранена. Проверьте незакреплённые медиафайлы.</p>}
     {saved === "draft" && <p className={`${styles.published} mb-4`} role="status">Работа снята с публикации.</p>}
-    <ProjectEditor key={project.updated_at} project={project} />
+    <ProjectEditor key={project.updated_at} base={adminPath()} project={project} />
     <div className={`${styles.actions} mt-4`}>
       {project.status === "published" && <AdminForm action={setProjectStatus} warn={false}>
         <RevisionFields id={project.id} version={project.updated_at} />

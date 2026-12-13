@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
+import { adminPath } from "@/lib/admin/paths";
+import { utcPeriod } from "@/lib/analytics/repository";
 import { Heading, Panel } from "@/components/admin/dashboard";
 import { WorksTable } from "@/components/admin/works-table";
 import styles from "@/components/admin/dashboard.module.css";
 
 export default async function Dashboard() {
   const client = await requireAdmin();
-  const [all, live, drafts, skills, experience, recent] = await Promise.all([
+  const [all, live, drafts, skills, experience, recent, visitors] = await Promise.all([
     client.from("projects").select("id", { count: "exact", head: true }),
     client.from("projects").select("id", { count: "exact", head: true }).eq("status", "published"),
     client.from("projects").select("id", { count: "exact", head: true }).eq("status", "draft"),
@@ -14,6 +16,7 @@ export default async function Dashboard() {
     client.from("work_experience").select("id", { count: "exact", head: true }),
     client.from("projects").select("id,title,category,status,created_at,updated_at,cover_image")
       .order("updated_at", { ascending: false }).limit(5),
+    client.rpc("analytics_overview", utcPeriod("7d").current).single(),
   ]);
   if ([all, live, drafts, skills, experience].some((item) => item.error || item.count === null) || recent.error) {
     throw new Error("Unable to read dashboard");
@@ -25,18 +28,22 @@ export default async function Dashboard() {
 
   return <>
     <Heading title="Обзор" description="Управление содержимым портфолио">
-      <Link href="/admin/works/new" className={styles.button}>Добавить работу</Link>
+      <Link href={adminPath("/works/new")} className={styles.button}>Добавить работу</Link>
     </Heading>
     <dl className={styles.grid}>
       {numbers.map(([label, total]) => <div key={label} className={styles.stat}><dt><small>{label}</small></dt><dd><strong>{total}</strong></dd></div>)}
     </dl>
+    <Panel title="Визиты за 7 дней">
+      <p>{visitors.error ? "Статистика недоступна" : new Intl.NumberFormat("ru").format(visitors.data.visitors)}</p>
+      <Link href={`${adminPath("/visitors")}?range=7d`} className={styles.textLink}>Открыть статистику посещений</Link>
+    </Panel>
     <Panel title="Последние работы"><WorksTable projects={recent.data} compact /></Panel>
     <Panel title="Быстрые действия">
       <div className={styles.chips}>
-        <Link href="/admin/works/new" className={styles.button}>Добавить работу</Link>
-        <Link href="/admin/about" className={styles.button}>Редактировать описание</Link>
-        <Link href="/admin/skills#skill-editor" className={styles.button}>Добавить технологию</Link>
-        <Link href="/admin/experience#experience-editor" className={styles.button}>Добавить опыт</Link>
+        <Link href={adminPath("/works/new")} className={styles.button}>Добавить работу</Link>
+        <Link href={adminPath("/about")} className={styles.button}>Редактировать описание</Link>
+        <Link href={adminPath("/skills#skill-editor")} className={styles.button}>Добавить технологию</Link>
+        <Link href={adminPath("/experience#experience-editor")} className={styles.button}>Добавить опыт</Link>
         <Link href="/" className={styles.secondary}>Открыть публичный сайт</Link>
       </div>
     </Panel>

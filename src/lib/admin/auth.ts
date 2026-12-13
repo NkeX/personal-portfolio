@@ -1,6 +1,8 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { adminGateHeader, isValidAdminGate } from "./config";
+import { adminPath } from "./paths";
 import { cache } from "react";
 import { z } from "zod";
 import { createRequestAdminClient, hasAdminCookie } from "@/lib/supabase/admin-client";
@@ -12,7 +14,12 @@ export function getAdminUserId() {
   return result.success ? result.data : null;
 }
 
+export const requireAdminGate = cache(async () => {
+  if (!isValidAdminGate((await headers()).get(adminGateHeader))) notFound();
+});
+
 export const getAdminSession = cache(async (writable = false) => {
+  await requireAdminGate();
   const ownerId = getAdminUserId();
   if (!ownerId || !hasAdminCookie((await cookies()).getAll())) return null;
 
@@ -27,7 +34,7 @@ export const getAdminSession = cache(async (writable = false) => {
 
 export async function requireAdmin(writable = false) {
   const client = await getAdminSession(writable);
-  if (!client) redirect("/admin/login");
+  if (!client) redirect(adminPath("/login"));
   return client;
 }
 

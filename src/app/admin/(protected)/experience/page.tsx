@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/admin/paths";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { workTypes } from "@/lib/admin/content-options";
@@ -20,7 +21,7 @@ export default async function AdminExperience({ searchParams }: { searchParams: 
 
   return <>
     <Heading title="Опыт работы" description="Управление профессиональной хронологией">
-      <Link href="/admin/experience#experience-editor" className={styles.button}>Добавить опыт</Link>
+      <Link href={adminPath("/experience#experience-editor")} className={styles.button}>Добавить опыт</Link>
     </Heading>
     {query.deleted === "1" && <p className={`${styles.published} mb-4`} role="status">Запись удалена.</p>}
     <Panel title="Записи опыта">
@@ -31,7 +32,7 @@ export default async function AdminExperience({ searchParams }: { searchParams: 
           <td><AdminDate value={item.start_date} /></td>
           <td><Publication status={item.status} /></td>
           <td>{item.sort_order ?? "По дате"}</td>
-          <td><Link href={`/admin/experience?edit=${item.id}#experience-editor`}>Редактировать</Link></td>
+          <td><Link href={adminPath(`/experience?edit=${item.id}#experience-editor`)}>Редактировать</Link></td>
         </tr>)}</tbody></table>
       </div>}
     </Panel>

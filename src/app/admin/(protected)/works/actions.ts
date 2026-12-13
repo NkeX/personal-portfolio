@@ -1,9 +1,11 @@
 "use server";
 
+import { adminPath } from "@/lib/admin/paths";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { translateAfterSave } from "@/lib/translations/repository";
 import { mutationClient } from "@/lib/admin/mutation";
 import { checked, failed, forbidden, invalid, items, lines, optionalText, optionalUrl, parseFields, requiredText, revision, stale, status, uuid, type AdminResult } from "@/lib/admin/fields";
 import { isProjectAssetPath, readGallery } from "@/lib/projects/assets";
@@ -17,6 +19,8 @@ const projectSchema = z.object({
   short_description: requiredText(10, 240),
   description: optionalText(24_000),
   category: optionalText(80),
+  seo_title: optionalText(100).optional(),
+  seo_description: optionalText(240).optional(),
   project_url: optionalUrl(),
   technologies: items(4000),
   is_featured: checked,
@@ -62,6 +66,7 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
   }
 
   const attempted: string[] = [];
+  let storedVersion: string;
   try {
     const uploadKeys = [...(freshCover ? [freshCover] : []), ...gallery.data.filter((image) => image.kind === "new").map(({ key }) => key)];
     const uploads = new Map(uploadKeys.map((key) => [key, readUpload(form.get(`file-${key}`))]));
@@ -87,12 +92,13 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
     const write = id
       ? client.from("projects").update(record).eq("id", id).eq("updated_at", version)
       : client.from("projects").insert({ ...record, id: projectId });
-    const result = await write.select("id").maybeSingle();
+    const result = await write.select("id,updated_at").maybeSingle();
     if (result.error) {
       if (result.error.code === "23505") throw new UploadError("Этот slug уже используется.");
       throw new Error("Project write failed");
     }
     if (!result.data) throw new UploadError(stale.error);
+    storedVersion = result.data.updated_at;
   } catch (error) {
     const clean = await cleanupUnused(client, projectId, attempted);
     const message = error instanceof UploadError ? error.message : failed.error;
@@ -100,9 +106,10 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
   }
 
   const clean = await cleanupUnused(client, projectId, referencedKeys(current));
+  await translateAfterSave(client, "projects", projectId, storedVersion);
   revalidatePath("/admin/works");
   revalidatePath(`/admin/works/${projectId}/edit`);
-  redirect(`/admin/works/${projectId}/edit?saved=${clean ? "1" : "media"}`);
+  redirect(adminPath(`/works/${projectId}/edit?saved=${clean ? "1" : "media"}`));
 }
 
 export async function setProjectStatus(_previous: AdminResult, form: FormData) {
@@ -115,12 +122,13 @@ export async function setProjectStatus(_previous: AdminResult, form: FormData) {
   if (project.error) return failed;
   if (!project.data) return stale;
   if (next === "published" && !project.data.cover_image) return { error: "Добавьте обложку перед публикацией." };
-  const result = await client.from("projects").update({ status: next }).eq("id", id).eq("updated_at", version).select("id").maybeSingle();
+  const result = await client.from("projects").update({ status: next }).eq("id", id).eq("updated_at", version).select("id,updated_at").maybeSingle();
   if (result.error) return failed;
   if (!result.data) return stale;
   revalidatePath("/admin/works");
+  if (next === "published") await translateAfterSave(client, "projects", id, result.data.updated_at);
   revalidatePath(`/admin/works/${id}/edit`);
-  if (view === "editor") redirect(`/admin/works/${id}/edit?saved=${next}`);
+  if (view === "editor") redirect(adminPath(`/works/${id}/edit?saved=${next}`));
   return { notice: next === "published" ? "Работа опубликована." : "Работа снята с публикации." };
 }
 
@@ -137,5 +145,5 @@ export async function deleteProject(_previous: AdminResult, form: FormData) {
 
   const clean = await cleanupUnused(client, id, referencedKeys(result.data));
   revalidatePath("/admin/works");
-  redirect(`/admin/works?deleted=${clean ? "1" : "media"}`);
+  redirect(adminPath(`/works?deleted=${clean ? "1" : "media"}`));
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { adminPath } from "@/lib/admin/paths";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -64,5 +65,5 @@ export async function deleteMedia(_previous: AdminResult, form: FormData) {
   }
   if (!await cleanupUnused(client, id, [key])) return failed;
   revalidatePath("/admin/media");
-  redirect("/admin/media?deleted=1");
+  redirect(adminPath("/media?deleted=1"));
 }
