@@ -6,6 +6,7 @@ import {
   type KeyboardEvent, type MouseEvent, type PointerEvent, type TouchEvent,
 } from "react";
 import type { Dictionary } from "@/i18n/dictionary";
+import { publicMediaPath } from "@/lib/projects/assets";
 import type { ProjectGalleryImage } from "@/types/project";
 import styles from "./project-viewer.module.css";
 
@@ -22,8 +23,8 @@ function canPan(area: HTMLElement, from: Point, to: { clientX: number; clientY: 
   return x > 0 ? area.scrollLeft > 0 : area.scrollLeft < area.scrollWidth - area.clientWidth - 1;
 }
 
-export function ProjectViewer({ images, index, labels, onSelect, onClose }: {
-  images: ProjectGalleryImage[]; index: number; labels: ViewerLabels;
+export function ProjectViewer({ images, index, previewSizes, labels, onSelect, onClose }: {
+  images: ProjectGalleryImage[]; index: number; previewSizes: string; labels: ViewerLabels;
   onSelect: (index: number) => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -32,8 +33,11 @@ export function ProjectViewer({ images, index, labels, onSelect, onClose }: {
   const drag = useRef<Point & { moved: boolean }>({ x: 0, y: 0, moved: false });
   const touch = useRef<Point | null>(null);
   const [zoom, setZoom] = useState<Point & { width: number } | null>(null);
+  const [loadedPath, setLoadedPath] = useState<string | null>(null);
   const [failedPath, setFailedPath] = useState<string | null>(null);
   const { path, alt } = images[index];
+  const failed = failedPath === path;
+  const loading = loadedPath !== path && !failed;
   const following = images[(index + 1) % images.length].path;
 
   useEffect(() => {
@@ -91,7 +95,7 @@ export function ProjectViewer({ images, index, labels, onSelect, onClose }: {
   }
 
   function handleClick(event: MouseEvent) {
-    if (drag.current.moved) return;
+    if (loading || drag.current.moved) return;
     if (event.target === picture.current) toggleZoom(event);
     else dialog.current?.close();
   }
@@ -133,7 +137,7 @@ export function ProjectViewer({ images, index, labels, onSelect, onClose }: {
     >
       <div className={styles.bar}>
         <span className={styles.count}>{index + 1} / {images.length}</span>
-        <button type="button" aria-label={zoom ? labels.zoomOut : labels.zoomIn} disabled={failedPath === path} onClick={() => toggleZoom()}>
+        <button type="button" aria-label={zoom ? labels.zoomOut : labels.zoomIn} disabled={failed} onClick={() => toggleZoom()}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d={`M20 20l-4.3-4.3M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M7.5 10.5h6${zoom ? "" : "M10.5 7.5v6"}`} />
           </svg>
@@ -149,7 +153,12 @@ export function ProjectViewer({ images, index, labels, onSelect, onClose }: {
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
       >
-        {failedPath === path ? <p>{labels.imageError}</p> : (
+        {loading && (
+          <div className={styles.preview}>
+            <Image key={path} src={path} alt="" fill sizes={previewSizes} loading="eager" unoptimized={!path.startsWith(publicMediaPath)} />
+          </div>
+        )}
+        {failed ? <p>{labels.imageError}</p> : (
           <Image
             key={path}
             ref={picture}
@@ -161,6 +170,7 @@ export function ProjectViewer({ images, index, labels, onSelect, onClose }: {
             draggable={false}
             loading="eager"
             unoptimized
+            onLoad={() => setLoadedPath(path)}
             onError={() => setFailedPath(path)}
           />
         )}
