@@ -129,6 +129,7 @@ export type Database = {
           project_url: string | null;
           trailer_url: string | null;
           is_featured: boolean;
+          sort_order: number;
           status: Database["public"]["Enums"]["project_status"];
           published_at: string | null;
           created_at: string;
@@ -150,6 +151,7 @@ export type Database = {
           project_url?: string | null;
           trailer_url?: string | null;
           is_featured?: boolean;
+          sort_order?: number;
           status?: Database["public"]["Enums"]["project_status"];
           published_at?: string | null;
           created_at?: string;
@@ -173,6 +175,7 @@ export type Database = {
       analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; views: number; mobile_visits: number; measured_visits: number }[] };
       analytics_daily: { Args: AnalyticsPeriod; Returns: { day: string; visitors: number; views: number }[] };
       analytics_breakdown: { Args: AnalyticsPeriod & { p_dimension: string; p_limit?: number }; Returns: { label: string | null; total: number }[] };
+      move_project: { Args: { p_id: string; p_up: boolean }; Returns: boolean };
       purge_old_page_views: { Args: Record<never, never>; Returns: number };
     };
     Enums: {

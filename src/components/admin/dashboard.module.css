@@ -70,6 +70,9 @@
 .bar { margin-bottom: 18px; }
 .bar > :is(input, select) { flex: 1 1 8rem; }
 .actions { justify-content: flex-end; }
+.move { display: flex; gap: 6px; }
+.move[aria-busy="true"] { opacity: 0.6; }
+.move button { min-width: 2.5rem; }
 
 .button, .secondary, .danger {
   display: inline-flex;
@@ -107,10 +110,11 @@
 .shell input[type="checkbox"] { accent-color: var(--dash-accent); width: 1rem; height: 1rem; }
 .shell textarea { min-height: 6rem; resize: vertical; }
 .table { max-width: 100%; overflow-x: auto; }
-.table table { width: 100%; border-collapse: collapse; text-align: left; }
+.table table { width: 100%; border-collapse: collapse; text-align: left; overflow-wrap: normal; }
+.table time { white-space: nowrap; }
 .table th, .table td { padding: 13px 10px; border-bottom: 1px solid var(--dash-border); }
 .table th { color: var(--dash-muted); font-weight: 500; }
-.table td:first-child { font-weight: 650; min-width: 10rem; }
+.table td:first-child { font-weight: 650; min-width: 10rem; overflow-wrap: anywhere; }
 .table td:last-child > div { min-width: min(8rem, 100%); }
 .table a:not(.button, .secondary, .danger), .textLink { color: #ffad9e; text-decoration: underline; text-underline-offset: 3px; }
 .published { color: var(--dash-green); }

@@ -5,7 +5,7 @@ Sign in through the configured [owner path](AUTH.md). The console exposes the fo
 | Section | Supported work |
 | --- | --- |
 | Overview | Project counts, recent projects, shortcuts and a seven-day visit total |
-| Works | Browse, filter, create, edit, publish, unpublish, preview and delete projects |
+| Works | Browse, filter, reorder, create, edit, publish, unpublish, preview and delete projects |
 | Media | Browse objects by project, review linkage, preview and remove eligible unused objects |
 | About | Edit the singleton profile, specialization, introduction and focus areas; choose draft or published state |
 | Skills | Create, edit, order, show, hide and delete technologies within the profile |
@@ -20,7 +20,8 @@ Sign in through the configured [owner path](AUTH.md). The console exposes the fo
    The project form accepts a 2–100 character title, 10–240 character summary, up to 24,000 characters for the full description and up to 240 characters for each gallery alt label. Optional URLs are limited to 2,048 characters and must use HTTP or HTTPS without credentials.
 2. Save as a draft and add a cover and an ordered gallery. Use clear alt text for informative gallery images. Refer to the [media limits and ownership rules](MEDIA.md). To add a trailer, paste a YouTube link. The cover then opens the video in place.
 3. Open the private preview. Publish once content and cover are ready. The console requires a cover to publish. Verify the localized detail routes and take the project offline with Unpublish when necessary.
-4. Use the confirmation UI before deletion. Removing a reference may also delete the file. Removing the project deletes the row before attempting object cleanup.
+4. Set the order with the ↑ and ↓ buttons in the Works list, sorted as on the site. Featured works always come first and move within their own group. A new work starts at the top.
+5. Use the confirmation UI before deletion. Removing a reference may also delete the file. Removing the project deletes the row before attempting object cleanup.
 
 Mutations compare the submitted `updated_at` revision when editing existing records. Reload a stale form and reapply the intended changes. A failed media cleanup can leave unused files visible in the media library; review linkage before retrying cleanup.
 

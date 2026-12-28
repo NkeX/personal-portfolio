@@ -21,7 +21,8 @@ const standard = createClient(endpoint.origin, settings.PUBLISHABLE_KEY, options
 
 const publicId = randomUUID();
 const draftId = randomUUID();
-const testProjectIds = [publicId, draftId];
+const neighbourId = randomUUID();
+const testProjectIds = [publicId, draftId, neighbourId];
 const publicCover = `projects/${publicId}/cover/test.png`;
 const publicGallery = `projects/${publicId}/gallery/test.png`;
 const draftCover = `projects/${draftId}/cover/test.png`;
@@ -69,6 +70,26 @@ async function checkStorageDenial(client) {
   assert.ok(listed.error || listed.data?.length === 0, "Bucket enumeration is denied");
 }
 
+async function checkOrder(expected, label) {
+  const rows = success(await anonymous.from("projects").select("id").in("id", testProjectIds)
+    .order("sort_order", { ascending: false }), "Read the project order");
+  assert.deepEqual(rows.map(({ id }) => id), expected, label);
+}
+
+async function checkMoves() {
+  const read = async () => success(await setup.from("projects").select("updated_at").eq("id", publicId).single(), "Read the revision");
+  const revision = await read();
+  await checkOrder([neighbourId, publicId], "A new project starts at the top");
+  assert.ok((await anonymous.rpc("move_project", { p_id: publicId, p_up: true })).error, "Anonymous move is denied");
+  assert.equal(success(await standard.rpc("move_project", { p_id: publicId, p_up: true }), "Move as an ordinary account"), false);
+  await checkOrder([neighbourId, publicId], "Denied moves keep the order");
+  assert.equal(success(await setup.rpc("move_project", { p_id: publicId, p_up: true }), "Move up"), true);
+  await checkOrder([publicId, neighbourId], "The project moved above its neighbour");
+  assert.equal(success(await setup.rpc("move_project", { p_id: publicId, p_up: true }), "Move past the top"), false);
+  assert.equal(success(await setup.rpc("move_project", { p_id: draftId, p_up: false }), "Move a draft"), false);
+  assert.deepEqual(await read(), revision, "Moving keeps the revision");
+}
+
 let userId;
 try {
   const email = `portfolio-test-${randomUUID()}@example.com`;
@@ -87,6 +108,10 @@ try {
       id: draftId, title: "Test draft project", slug: `test-draft-${draftId}`,
       short_description: "Only used in the isolated API test", cover_image: draftCover, gallery: [], status: "draft",
     },
+    {
+      id: neighbourId, title: "Test neighbour project", slug: `test-neighbour-${neighbourId}`,
+      short_description: "Only used in the isolated API test", cover_image: null, gallery: [], status: "published",
+    },
   ]), "Create local test rows");
 
   for (const path of [publicCover, publicGallery, draftCover, orphan]) {
@@ -101,6 +126,8 @@ try {
     await checkWriteDenial(client);
     await checkStorageDenial(client);
   }
+
+  await checkMoves();
 
   const publicUrl = anonymous.storage.from(bucket).getPublicUrl(publicCover).data.publicUrl;
   assert.ok(!(await globalThis.fetch(publicUrl, { cache: "no-store" })).ok, "The public bucket endpoint is blocked");

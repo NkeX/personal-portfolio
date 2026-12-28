@@ -7,22 +7,34 @@ import type { Database } from "@/lib/supabase/database.types";
 import { AdminForm, DeleteForm } from "./admin-form";
 import { AdminDate, Publication } from "./dashboard";
 import { RevisionFields } from "./fields";
+import { MoveButtons } from "./move-buttons";
 import styles from "./dashboard.module.css";
 
 type TableProject = Pick<Database["public"]["Tables"]["projects"]["Row"],
-  "id" | "title" | "category" | "status" | "created_at" | "updated_at" | "cover_image">;
+  "id" | "title" | "category" | "status" | "is_featured" | "created_at" | "updated_at" | "cover_image">;
 
-export function WorksTable({ projects, compact = false }: { projects: TableProject[]; compact?: boolean }) {
+function sameGroup(first: TableProject, second: TableProject) {
+  return first.status === second.status && first.is_featured === second.is_featured;
+}
+
+export function WorksTable({ projects, compact = false, neighbours }: {
+  projects: TableProject[]; compact?: boolean; neighbours?: { before: boolean; after: boolean };
+}) {
   if (!projects.length) return <p className={styles.muted}>Работ пока нет.</p>;
 
   return <div className={styles.table}><table>
-    <thead><tr><th>Название</th><th>Категория</th><th>Статус</th>{!compact && <th>Создано</th>}<th>Изменено</th><th>Действия</th></tr></thead>
-    <tbody>{projects.map((project) => {
+    <thead><tr><th>Название</th>{neighbours && <th>Порядок</th>}<th>Категория</th><th>Статус</th>{!compact && <th>Создано</th>}<th>Изменено</th><th>Действия</th></tr></thead>
+    <tbody>{projects.map((project, index) => {
       const cover = adminAssetUrl(adminPath(), project.cover_image);
+      const previous = projects[index - 1];
+      const next = projects[index + 1];
       return <tr key={project.id}>
         <td><span className={styles.thumb}>{cover && <Image src={cover} alt="" fill unoptimized />}</span>{project.title}</td>
+        {neighbours && <td>{project.status === "published" && <MoveButtons id={project.id} title={project.title}
+          up={previous ? sameGroup(previous, project) : neighbours.before}
+          down={next ? sameGroup(project, next) : neighbours.after} />}</td>}
         <td>{project.category ?? "Без категории"}</td>
-        <td><Publication status={project.status} /></td>
+        <td><Publication status={project.status} />{!compact && project.is_featured && <><br /><small>Избранная</small></>}</td>
         {!compact && <td><AdminDate value={project.created_at} /></td>}
         <td><AdminDate value={project.updated_at} /></td>
         <td>

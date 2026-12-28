@@ -18,6 +18,7 @@ Apply the files under [supabase/migrations](../supabase/migrations) in timestamp
 | 20261204000400 | Localized settings fallback for source changes |
 | 20261204000500 | Two-hour visits and historical compatibility |
 | 20261204000600 | Event UUID uniqueness, corrected breakdowns and expanded browser values |
+| 20261228000200 | Manual order of works |
 
 ```powershell
 npx.cmd supabase@3.5.0 db push --local --dry-run

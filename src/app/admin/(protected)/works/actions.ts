@@ -143,6 +143,18 @@ export async function setProjectStatus(_previous: AdminResult, form: FormData) {
   return { notice: next === "published" ? "Работа опубликована." : "Работа снята с публикации." };
 }
 
+export async function moveProject(_previous: AdminResult, form: FormData) {
+  const client = await mutationClient();
+  if (!client) return forbidden;
+  const parsed = parseFields(z.object({ id: uuid, direction: z.enum(["up", "down"]) }), form);
+  if (!parsed.success) return invalid;
+  const moved = await client.rpc("move_project", { p_id: parsed.data.id, p_up: parsed.data.direction === "up" });
+  if (moved.error) return failed;
+  if (moved.data) refreshPublicSite();
+  revalidatePath("/admin/works");
+  return {};
+}
+
 export async function deleteProject(_previous: AdminResult, form: FormData) {
   const client = await mutationClient();
   if (!client) return forbidden;

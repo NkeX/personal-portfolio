@@ -6,6 +6,7 @@ import { WorksTable } from "@/components/admin/works-table";
 import styles from "@/components/admin/dashboard.module.css";
 
 const sortOptions = {
+  site: ["sort_order", false, "Как на сайте"],
   updated: ["updated_at", false, "Сначала изменённые"],
   newest: ["created_at", false, "Сначала новые"],
   oldest: ["created_at", true, "Сначала старые"],
@@ -20,13 +21,14 @@ export default async function AdminWorks({ searchParams }: {
   const term = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const category = typeof params.category === "string" ? params.category.trim().slice(0, 80) : "";
   const status = params.status === "published" || params.status === "draft" ? params.status : "";
-  const sort = Object.hasOwn(sortOptions, params.sort ?? "") ? params.sort as keyof typeof sortOptions : "updated";
+  const sort = Object.hasOwn(sortOptions, params.sort ?? "") ? params.sort as keyof typeof sortOptions : "site";
   const page = typeof params.page === "string" && /^[1-9]\d{0,3}$/.test(params.page) ? Number(params.page) : 1;
   const [field, ascending] = sortOptions[sort];
   const size = 25;
 
-  let query = client.from("projects").select("id,title,category,status,created_at,updated_at,cover_image", { count: "exact" })
-    .order(field, { ascending }).order("id").range((page - 1) * size, page * size - 1);
+  let query = client.from("projects").select("id,title,category,status,is_featured,created_at,updated_at,cover_image", { count: "exact" });
+  if (sort === "site") query = query.order("status", { ascending: false }).order("is_featured", { ascending: false });
+  query = query.order(field, { ascending }).order("id").range((page - 1) * size, page * size - 1);
   if (term) query = query.ilike("title", `%${term.replace(/[\\%_]/g, "\\$&")}%`);
   if (category) query = query.eq("category", category);
   if (status) query = query.eq("status", status);
@@ -38,7 +40,9 @@ export default async function AdminWorks({ searchParams }: {
   if (projects.error || categoryRows.error) throw new Error("Unable to read projects");
   const categories = [...new Set([category, ...categoryRows.data.map((item) => item.category)].filter((value): value is string => Boolean(value)))];
   const queryParams = { q: term, category, status, sort };
-  const paged = page > 1 || (projects.count ?? 0) > page * size;
+  const more = (projects.count ?? 0) > page * size;
+  const paged = page > 1 || more;
+  const movable = sort === "site" && !term && !category;
 
   return <>
     <Heading title="Работы" description="Управление проектами и публикациями">
@@ -63,11 +67,11 @@ export default async function AdminWorks({ searchParams }: {
       </form>
       {projects.data.length === 0 && (term || category || status)
         ? <p className={styles.muted}>Ничего не найдено. <Link className={styles.textLink} href={adminPath("/works")}>Сбросить фильтры</Link></p>
-        : <WorksTable projects={projects.data} />}
+        : <WorksTable projects={projects.data} neighbours={movable ? { before: page > 1, after: more } : undefined} />}
       {paged && <nav aria-label="Страницы работ" className={`${styles.chips} mt-4`}>
         {page > 1 && <Link className={styles.secondary} href={{ pathname: adminPath("/works"), query: { ...queryParams, page: page - 1 } }}>Назад</Link>}
         <span>Страница {page}</span>
-        {(projects.count ?? 0) > page * size && <Link className={styles.secondary} href={{ pathname: adminPath("/works"), query: { ...queryParams, page: page + 1 } }}>Далее</Link>}
+        {more && <Link className={styles.secondary} href={{ pathname: adminPath("/works"), query: { ...queryParams, page: page + 1 } }}>Далее</Link>}
       </nav>}
     </Panel>
   </>;

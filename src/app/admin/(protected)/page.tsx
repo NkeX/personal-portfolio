@@ -14,7 +14,7 @@ export default async function Dashboard() {
     client.from("projects").select("id", { count: "exact", head: true }).eq("status", "draft"),
     client.from("about_skills").select("id", { count: "exact", head: true }),
     client.from("work_experience").select("id", { count: "exact", head: true }),
-    client.from("projects").select("id,title,category,status,created_at,updated_at,cover_image")
+    client.from("projects").select("id,title,category,status,is_featured,created_at,updated_at,cover_image")
       .order("updated_at", { ascending: false }).limit(5),
     client.rpc("analytics_overview", utcPeriod("7d").current).single(),
   ]);

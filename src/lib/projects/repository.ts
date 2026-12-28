@@ -44,7 +44,7 @@ export const getPublishedProjects = cache(async (lang: Locale = "ru"): Promise<P
       .select()
       .eq("status", "published")
       .order("is_featured", { ascending: false })
-      .order("published_at", { ascending: false })
+      .order("sort_order", { ascending: false })
       .order("id")
       .range(offset, offset + pageSize - 1);
 
