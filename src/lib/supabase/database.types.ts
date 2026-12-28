@@ -127,6 +127,7 @@ export type Database = {
           category: string | null;
           technologies: string[];
           project_url: string | null;
+          trailer_url: string | null;
           is_featured: boolean;
           status: Database["public"]["Enums"]["project_status"];
           published_at: string | null;
@@ -147,6 +148,7 @@ export type Database = {
           category?: string | null;
           technologies?: string[];
           project_url?: string | null;
+          trailer_url?: string | null;
           is_featured?: boolean;
           status?: Database["public"]["Enums"]["project_status"];
           published_at?: string | null;

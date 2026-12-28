@@ -61,6 +61,7 @@ The dotted media relationship is a reference by object key. It is enforced by va
 | `gallery` | Required JSONB array, default empty; unique project-owned gallery keys and string alt text |
 | `technologies` | Required text array, default empty; null elements forbidden |
 | `project_url` | Optional HTTP(S) text |
+| `trailer_url` | Optional canonical YouTube watch URL |
 | `is_featured`, `status` | Required boolean default false and `project_status` default `draft`. Featured projects come first in the public works list, then the newest publication |
 | `published_at` | Nullable timestamp, populated by the trigger only while published |
 | `seo_title`, `seo_description` | Optional text, at most 100 and 240 characters |

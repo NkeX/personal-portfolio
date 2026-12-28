@@ -10,6 +10,7 @@ import { mutationClient } from "@/lib/admin/mutation";
 import { refreshPublicSite } from "@/lib/admin/refresh";
 import { checked, failed, forbidden, invalid, items, lines, optionalText, optionalUrl, parseFields, requiredText, revision, stale, status, uuid, type AdminResult } from "@/lib/admin/fields";
 import { isProjectAssetPath, readGallery } from "@/lib/projects/assets";
+import { trailerUrl, youtubeId } from "@/lib/projects/trailer";
 import { cleanupUnused, readUpload, referencedKeys, uploadAsset, uploadBatchLimit, UploadError } from "@/lib/admin/project-storage";
 
 const identity = z.object({ id: uuid, version: revision });
@@ -23,6 +24,9 @@ const projectSchema = z.object({
   seo_title: optionalText(100).optional(),
   seo_description: optionalText(240).optional(),
   project_url: optionalUrl(),
+  trailer_url: optionalText(2048)
+    .refine((value) => !value || youtubeId(value))
+    .transform((value) => { const id = youtubeId(value); return id ? trailerUrl(id) : null; }),
   technologies: items(4000),
   is_featured: checked,
   freshCover: z.union([uuid, z.literal("")]),
@@ -38,7 +42,11 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
   const client = await mutationClient();
   if (!client) return forbidden;
   const input = parseFields(projectSchema, form);
-  if (!input.success) return { error: "Проверьте поля и slug. Название — от 2 символов, краткое описание — от 10." };
+  if (!input.success) return {
+    error: input.error.issues.some(({ path }) => path[0] === "trailer_url")
+      ? "Трейлер: вставьте ссылку на видео YouTube, например https://youtu.be/…"
+      : "Проверьте поля и slug. Название — от 2 символов, краткое описание — от 10.",
+  };
 
   const { id, version, freshCover, keepCover, intent, technologies, ...fields } = input.data;
   let gallery;

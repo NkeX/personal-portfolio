@@ -103,6 +103,7 @@ export function ProjectEditor({ project, base }: { project?: ProjectRow; base: s
         <Field label="Заголовок SEO"><input name="seo_title" maxLength={100} defaultValue={project?.seo_title ?? ""} /></Field>
         <Field label="Описание SEO"><textarea name="seo_description" maxLength={240} defaultValue={project?.seo_description ?? ""} /></Field>
         <Field label="Внешняя ссылка"><input name="project_url" type="url" defaultValue={project?.project_url ?? ""} /></Field>
+        <Field label="Трейлер, ссылка на YouTube"><input name="trailer_url" type="url" placeholder="https://youtu.be/…" defaultValue={project?.trailer_url ?? ""} /></Field>
         <Field label="Технологии, по одной на строку"><textarea name="technologies" defaultValue={project?.technologies.join("\n")} maxLength={4000} /></Field>
         <label><input name="is_featured" type="checkbox" defaultChecked={project?.is_featured} /> Избранная работа</label>
       </Panel>

@@ -19,6 +19,7 @@ export type Project = {
   seo_description: string | null;
   technologies: string[];
   project_url: string | null;
+  trailer_url: string | null;
   is_featured: boolean;
   status: ProjectStatus;
   published_at: string | null;

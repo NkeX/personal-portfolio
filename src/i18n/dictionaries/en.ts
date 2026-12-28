@@ -25,6 +25,8 @@ const en = {
   tools: "Tools",
   openProject: "Open project",
   gallery: "Gallery",
+  trailer: "Trailer",
+  playTrailer: "Watch trailer",
   cover: "Project cover",
   noCover: "No cover",
   noDetailCover: "No cover",

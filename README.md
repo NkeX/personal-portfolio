@@ -56,6 +56,7 @@ Use Node.js 22.13+ within the 22.x series or Node.js 24.x with npm 10 or later.
 npm run lint
 npm run typecheck
 npm run test:locale
+npm run test:trailer
 npm run build
 ```
 

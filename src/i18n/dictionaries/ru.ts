@@ -23,6 +23,8 @@ const ru = {
   tools: "Инструменты",
   openProject: "Открыть проект",
   gallery: "Галерея",
+  trailer: "Трейлер",
+  playTrailer: "Смотреть трейлер",
   cover: "Обложка проекта",
   noCover: "Нет обложки",
   noDetailCover: "Без обложки",
