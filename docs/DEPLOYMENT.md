@@ -6,6 +6,8 @@ Local development runs Next.js on loopback with local Supabase in Docker. The in
 
 Use [environment settings](ENVIRONMENT.md) for the application and [authentication](AUTH.md) for the owner. Never expose the Supabase API gateway, database, Studio, mail capture or Docker daemon through the public tunnel. Verify service exposure and firewall rules from an independent device on the intended network. If using a hosted Supabase project, configure its HTTPS API origin and enforce the target project’s Auth settings.
 
+The live site runs on Netlify, which builds the `release/v1.0.0` branch on every push. Pushing `main` alone does not deploy. Apply database migrations to the hosted Supabase project before pushing code that needs them.
+
 ## Release sequence
 
 1. Confirm the deployment target, build commit and compatible PostgreSQL version. Keep public ingress closed for any incompatible schema transition.
