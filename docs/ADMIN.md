@@ -18,7 +18,7 @@ Sign in through the configured [owner path](AUTH.md). The console exposes the fo
 
 1. Set a title, slug, summary, category and optional full description, technologies, project URL and SEO text. The editor can suggest a slug; the server enforces uniqueness and lowercase alphanumeric segments separated by hyphens.
    The project form accepts a 2–100 character title, 10–240 character summary, up to 24,000 characters for the full description and up to 240 characters for each gallery alt label. Optional URLs are limited to 2,048 characters and must use HTTP or HTTPS without credentials.
-2. Save as a draft and add a cover and an ordered gallery. Use clear alt text for informative gallery images. Refer to the [media limits and ownership rules](MEDIA.md). To add a trailer, paste a YouTube link. The cover then opens the video in place.
+2. Save as a draft and add a cover and an ordered gallery. Use clear alt text for informative gallery images; it is also the caption in the full-screen viewer. Refer to the [media limits and ownership rules](MEDIA.md). To add a trailer, paste a YouTube link. The cover then opens the video in place.
 3. Open the private preview. Publish once content and cover are ready. The console requires a cover to publish. Verify the localized detail routes and take the project offline with Unpublish when necessary.
 4. Set the order with the ↑ and ↓ buttons in the Works list, sorted as on the site. Featured works always come first, move within their own group, and appear on the site as wide cards marked “Pinned”. A new work starts at the top.
 5. Use the confirmation UI before deletion. Removing a reference may also delete the file. Removing the project deletes the row before attempting object cleanup.

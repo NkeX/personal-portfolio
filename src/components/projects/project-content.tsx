@@ -35,7 +35,14 @@ export function ProjectContent({ project, labels = ru }: { project: Project; lab
           <p className={styles.description}>{project.description}</p>
         </section>
       )}
-      <ProjectGallery images={project.gallery} labels={labels} />
+      <ProjectGallery
+        images={project.gallery}
+        labels={{
+          gallery: labels.gallery, noDetailCover: labels.noDetailCover, imageError: labels.imageError,
+          openImage: labels.openImage, previousImage: labels.previousImage, nextImage: labels.nextImage,
+          zoomIn: labels.zoomIn, zoomOut: labels.zoomOut, closeImage: labels.closeImage,
+        }}
+      />
       {project.technologies.length > 0 && (
         <section className={styles.detailSection}>
           <h2>{labels.tools}</h2>

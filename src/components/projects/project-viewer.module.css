@@ -1,0 +1,145 @@
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: rgb(0 0 0 / 95%);
+  color: #fff;
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.viewer::backdrop {
+  background: #000;
+}
+
+.viewer button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.viewer button:hover {
+  border-color: #fff;
+}
+
+.viewer button:disabled {
+  visibility: hidden;
+}
+
+.viewer svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar,
+.footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+}
+
+.count {
+  margin-right: auto;
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(255 255 255 / 40%) transparent;
+  scrollbar-width: thin;
+  user-select: none;
+}
+
+.stage img {
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  margin: auto;
+  cursor: zoom-in;
+}
+
+.stage > p {
+  margin: auto;
+}
+
+.zoomed img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.footer {
+  min-height: 4rem;
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+
+.footer p {
+  flex: 1;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 700px) {
+  .stage:not(.zoomed) {
+    padding-inline: 4.5rem;
+  }
+
+  .previous,
+  .next {
+    position: fixed;
+    top: calc(50% - 1.375rem);
+  }
+
+  .previous { left: 0.875rem; }
+  .next { right: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] {
+    animation: appear 160ms ease-out;
+  }
+
+  @keyframes appear {
+    from { opacity: 0; }
+  }
+}
