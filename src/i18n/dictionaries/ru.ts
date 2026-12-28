@@ -13,6 +13,7 @@ const ru = {
   categories: "Категории работ",
   all: "Все",
   details: "Подробнее",
+  pinned: "Закреплено",
   loading: "Загрузка…",
   noWorks: "Работ пока нет",
   noCategory: "В этой категории пока нет работ",

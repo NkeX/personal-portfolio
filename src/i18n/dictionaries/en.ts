@@ -15,6 +15,7 @@ const en = {
   categories: "Project categories",
   all: "All",
   details: "View details",
+  pinned: "Pinned",
   loading: "Loading…",
   noWorks: "No projects yet",
   noCategory: "No projects in this category yet",
