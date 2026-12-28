@@ -20,17 +20,22 @@ export function getSupabaseConfig() {
   return { url: endpoint.origin, key };
 }
 
-export const supabaseFetch: typeof fetch = (input, init) => {
+function limited(init?: RequestInit): RequestInit {
   const deadline = AbortSignal.timeout(8000);
   const signal = init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
-  return fetch(input, { ...init, signal, cache: "no-store", redirect: "error" });
-};
+  return { ...init, signal, redirect: "error" };
+}
 
-export function createPublicSupabaseClient() {
+export const supabaseFetch: typeof fetch = (input, init) => fetch(input, { ...limited(init), cache: "no-store" });
+
+// Leaves caching to the page, so published content can be prerendered and revalidated.
+const pageFetch: typeof fetch = (input, init) => fetch(input, limited(init));
+
+export function createPublicSupabaseClient({ prerender = false } = {}) {
   const { url, key } = getSupabaseConfig();
 
   return createClient<Database>(url, key, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-    global: { fetch: supabaseFetch },
+    global: { fetch: prerender ? pageFetch : supabaseFetch },
   });
 }

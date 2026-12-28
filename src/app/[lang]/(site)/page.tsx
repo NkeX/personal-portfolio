@@ -6,7 +6,7 @@ import { Hero } from "@/components/home/hero";
 import styles from "@/components/home/home.module.css";
 import { getSiteSettings } from "@/lib/site/settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 type Props = { params: Promise<{ lang: string }> };
 

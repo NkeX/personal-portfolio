@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { publicMediaPath } from "@/lib/projects/assets";
 import styles from "./projects.module.css";
 
 type ProjectMediaProps = {
@@ -27,7 +28,7 @@ export function ProjectMedia({ path, alt, sizes, eager, missing, unavailable, fi
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}
           style={{ objectFit: fit }}
-          unoptimized
+          unoptimized={!path.startsWith(publicMediaPath)}
           onError={() => setFailedPath(path)}
         />
       ) : (

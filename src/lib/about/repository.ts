@@ -7,7 +7,7 @@ import { localizedList, localizedText, readTranslation } from "@/lib/translation
 const pageSize = 100;
 
 export async function getAboutPageData(lang: Locale = "ru"): Promise<AboutPageData> {
-  const client = createPublicSupabaseClient();
+  const client = createPublicSupabaseClient({ prerender: true });
   const [profile, skills, experience] = await Promise.all([
     client.from("about_profile")
       .select("display_name,professional_title,subtitle,description,focus_areas,translations")

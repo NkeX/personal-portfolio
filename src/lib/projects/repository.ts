@@ -35,7 +35,7 @@ export function toProject(row: ProjectRow, assetUrl: (path: string) => string | 
 }
 
 export const getPublishedProjects = cache(async (lang: Locale = "ru"): Promise<Project[]> => {
-  const client = createPublicSupabaseClient();
+  const client = createPublicSupabaseClient({ prerender: true });
   const projects: Project[] = [];
 
   for (let offset = 0; ; offset += pageSize) {
@@ -58,7 +58,7 @@ export const getPublishedProjects = cache(async (lang: Locale = "ru"): Promise<P
 export const getPublishedProjectBySlug = cache(async (slug: string, lang: Locale = "ru"): Promise<Project | undefined> => {
   if (slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return undefined;
 
-  const { data, error } = await createPublicSupabaseClient()
+  const { data, error } = await createPublicSupabaseClient({ prerender: true })
     .from("projects")
     .select()
     .eq("status", "published")

@@ -30,7 +30,6 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete(adminGateHeader);
-  requestHeaders.delete("x-nkex-page-locale");
   const admin = getAdminConfig();
 
   if (admin && (path === admin.base || path.startsWith(`${admin.base}/`))) {
@@ -67,7 +66,6 @@ export async function proxy(request: NextRequest) {
   if (isLocale(prefix)) {
     const localPath = path.slice(prefix.length + 1) || "/";
     if (!publicRoute(localPath)) return missing(prefix);
-    requestHeaders.set("x-nkex-page-locale", prefix);
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("Content-Language", prefix);
     return searchPolicy(request, response);

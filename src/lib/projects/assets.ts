@@ -2,6 +2,7 @@ import type { Json } from "@/lib/supabase/database.types";
 import type { ProjectGalleryImage } from "@/types/project";
 
 export const projectAssetBucket = "portfolio-projects";
+export const publicMediaPath = "/project-media/";
 export const maxProjectAssetBytes = 5 * 1024 * 1024;
 export const projectAssetTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
@@ -12,7 +13,7 @@ export function isProjectAssetPath(path: string): boolean {
 }
 
 export function projectAssetUrl(path: string): string | null {
-  return isProjectAssetPath(path) ? `/project-media/${path}` : null;
+  return isProjectAssetPath(path) ? `${publicMediaPath}${path}` : null;
 }
 
 export function adminAssetUrl(base: string, path: string | null): string | null {

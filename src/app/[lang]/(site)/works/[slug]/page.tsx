@@ -9,6 +9,11 @@ import { publicMetadata } from "@/i18n/metadata";
 
 type ProjectPageProps = { params: Promise<{ slug: string; lang: string }> };
 
+// Case studies are rendered on the first visit and then served from the cache.
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: ProjectPageProps) {
   const lang = await pageLanguage(params);
   const { slug } = await params;

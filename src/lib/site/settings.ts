@@ -8,7 +8,7 @@ export const getSiteSettings = cache(async (lang: Locale = "ru") => {
   const defaults = { name: siteName, description: null, profiles: [] };
 
   try {
-    const client = createPublicSupabaseClient();
+    const client = createPublicSupabaseClient({ prerender: true });
     const localized = lang === "en" ? await client.rpc("get_localized_site_settings", { p_locale: lang }).maybeSingle() : null;
     const { data, error } = localized && !localized.error
       ? localized : await client.rpc("get_public_site_settings").maybeSingle();

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
 import styles from "@/components/projects/projects.module.css";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function WorksLayout({ children, params }: {
   children: ReactNode; params: Promise<{ lang: string }>;

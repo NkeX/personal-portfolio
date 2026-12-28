@@ -54,4 +54,8 @@ sequenceDiagram
     Action-->>Owner: Return mutation result
 ```
 
-Supabase requests use `no-store`, an 8-second deadline and refused redirects. React request memoization shares compatible reads such as project detail data between rendering and metadata. No cross-request content cache delays unpublication. Media is normalized on upload and delivered with access checked at request time. Canvas effects observe reduced motion and page visibility. For the physical layout of these layers, see [project structure](PROJECT-STRUCTURE.md).
+Supabase requests use an 8-second deadline and refused redirects. Owner and media reads use `no-store`. React request memoization shares compatible reads such as project detail data between rendering and metadata.
+
+Public pages are prerendered and refresh in the background at most every five minutes. Each owner save calls `refreshPublicSite`, which expires them at once. Edits made directly in the database, or through another deployment, appear after the five-minute window. The works list always contains every project, and the category filter runs in the browser.
+
+Media is normalized on upload. See [delivery](MEDIA.md#delivery-and-cleanup) for how long published images stay cached. Canvas effects observe reduced motion and page visibility. For the physical layout of these layers, see [project structure](PROJECT-STRUCTURE.md).

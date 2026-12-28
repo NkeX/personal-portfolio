@@ -7,7 +7,7 @@ import { ExperienceTimeline } from "@/components/about/experience-timeline";
 import styles from "@/components/about/about.module.css";
 import { getAboutPageData } from "@/lib/about/repository";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 type Props = { params: Promise<{ lang: string }> };
 

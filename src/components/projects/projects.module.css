@@ -72,8 +72,7 @@
   white-space: nowrap;
 }
 
-.cardLink:has(.navigationStatus:not(:empty)),
-.filters a:has(.navigationStatus:not(:empty)) {
+.cardLink:has(.navigationStatus:not(:empty)) {
   cursor: progress;
 }
 

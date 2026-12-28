@@ -1,9 +1,8 @@
-import { headers } from "next/headers";
-import { defaultLocale, isLocale } from "@/i18n/config";
+import { NotFoundMessage } from "@/components/site/not-found-message";
+import { locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 
 export default async function NotFound() {
-  const value = (await headers()).get("x-nkex-page-locale") ?? undefined;
-  const labels = await getDictionary(isLocale(value) ? value : defaultLocale);
-  return <main className="content-container py-16"><h1 className="text-2xl font-semibold">{labels.notFound}</h1></main>;
+  const entries = await Promise.all(locales.map(async (lang) => [lang, (await getDictionary(lang)).notFound] as const));
+  return <NotFoundMessage messages={Object.fromEntries(entries)} />;
 }

@@ -1,31 +1,42 @@
+import type { ReactNode } from "react";
+import { localePath, type Locale } from "@/i18n/config";
 import { LocaleLink } from "@/i18n/locale-link";
-import type { Locale } from "@/i18n/config";
-import type { Dictionary } from "@/i18n/dictionary";
-import { ProjectNavigationStatus } from "./project-navigation-status";
+import type { CatalogLabels } from "./project-catalog";
 import styles from "./projects.module.css";
 
-type ProjectFiltersProps = {
-  lang: Locale;
-  labels: Dictionary;
-  categories: [string, string][];
-  activeCategory: string | null;
-};
+export function FilterLink({ lang, category, active, className, children }: {
+  lang: Locale; category: string | null; active?: boolean; className?: string; children: ReactNode;
+}) {
+  return (
+    <LocaleLink
+      lang={lang}
+      path="/works"
+      query={category ? { category } : undefined}
+      aria-current={active ? "page" : undefined}
+      className={className}
+      prefetch={false}
+      onNavigate={(event) => {
+        // Every project is already on the page, so only the address has to change.
+        event.preventDefault();
+        const query = category ? `?${new URLSearchParams({ category })}` : "";
+        window.history.pushState(null, "", localePath(lang, "/works") + query);
+      }}
+    >
+      {children}
+    </LocaleLink>
+  );
+}
 
-export function ProjectFilters({ categories, activeCategory, lang, labels }: ProjectFiltersProps) {
+export function ProjectFilters({ categories, activeCategory, lang, labels }: {
+  lang: Locale; labels: CatalogLabels; categories: [string, string][]; activeCategory: string | null;
+}) {
   return (
     <nav aria-label={labels.categories} className={styles.filters}>
       <ul>
-        <li><LocaleLink lang={lang} path="/works" prefetch={false} aria-current={activeCategory === null ? "page" : undefined}>{labels.all}<ProjectNavigationStatus label={labels.loading} /></LocaleLink></li>
+        <li><FilterLink lang={lang} category={null} active={activeCategory === null}>{labels.all}</FilterLink></li>
         {categories.map(([category, label]) => (
           <li key={category}>
-            <LocaleLink lang={lang} path="/works" query={{ category }}
-              aria-current={category === activeCategory ? "page" : undefined}
-              prefetch={false}
-              scroll={false}
-            >
-              {label}
-              <ProjectNavigationStatus label={labels.loading} />
-            </LocaleLink>
+            <FilterLink lang={lang} category={category} active={category === activeCategory}>{label}</FilterLink>
           </li>
         ))}
       </ul>

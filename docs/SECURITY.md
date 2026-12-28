@@ -2,7 +2,7 @@
 
 ## Boundaries and enforcement
 
-Public requests have anonymous Supabase access to published content and projected settings. The owner console combines the [signed route gate and Supabase Auth](AUTH.md) with RLS. Authentication and authorization remain independent of URL knowledge. The public media handler and Storage policy both check publication and exact object references. Owner-only media uses a separate handler.
+Public requests have anonymous Supabase access to published content and projected settings. The owner console combines the [signed route gate and Supabase Auth](AUTH.md) with RLS. Authentication and authorization remain independent of URL knowledge. The public media handler and Storage policy both check publication and exact object references. Published images are then cached for a [limited time](MEDIA.md#delivery-and-cleanup). Owner-only media uses a separate handler.
 
 Render text using React’s escaping. Server Actions validate through Zod and shared validators, require the owner and check the request origin for mutations. The origin helper prefers the first `X-Forwarded-Host` value when present; the edge must set or strip untrusted forwarding headers. Keep the Next.js origin on loopback. Next.js applies 32 MiB limits to proxied bodies and Server Actions; the [media pipeline](MEDIA.md) imposes narrower constraints.
 

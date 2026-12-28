@@ -5,6 +5,11 @@ const config: NextConfig = {
   htmlLimitedBots: /.*/,
   logging: { incomingRequests: { ignore: [/^\/[a-z0-9-]{16,64}(?:\/|\?|$)/] } },
   poweredByHeader: false,
+  // Only published media may enter the shared image cache. Owner previews stay unoptimized.
+  images: {
+    formats: ["image/avif", "image/webp"],
+    localPatterns: [{ pathname: "/project-media/**", search: "" }],
+  },
   async headers() {
     return [{
       source: "/:path*",

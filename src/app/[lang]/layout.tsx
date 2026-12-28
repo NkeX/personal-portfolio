@@ -7,8 +7,6 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export const dynamicParams = false;
-
 export default async function LocaleLayout({ children, params }: {
   children: ReactNode;
   params: Promise<{ lang: string }>;

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { mutationClient } from "@/lib/admin/mutation";
+import { refreshPublicSite } from "@/lib/admin/refresh";
 import { failed, forbidden, invalid, parseFields, revision, stale, uuid, type AdminResult } from "@/lib/admin/fields";
 import { getDeepLUsage } from "@/lib/translations/deepl";
 import { readTranslation, sourceFields, translationTables, type TranslationTable } from "@/lib/translations/model";
@@ -18,7 +19,7 @@ function parseIdentity(table: TranslationTable, id: string) {
 
 function refresh() {
   revalidatePath("/admin/translations");
-  revalidatePath("/en", "layout");
+  refreshPublicSite();
 }
 
 export async function checkTranslationQuota(): Promise<AdminResult> {

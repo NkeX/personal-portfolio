@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { translateAfterSave } from "@/lib/translations/repository";
 import { mutationClient } from "@/lib/admin/mutation";
+import { refreshPublicSite } from "@/lib/admin/refresh";
 import { checked, failed, forbidden, invalid, items, lines, optionalText, optionalUrl, parseFields, requiredText, revision, stale, status, uuid, type AdminResult } from "@/lib/admin/fields";
 import { isProjectAssetPath, readGallery } from "@/lib/projects/assets";
 import { cleanupUnused, readUpload, referencedKeys, uploadAsset, uploadBatchLimit, UploadError } from "@/lib/admin/project-storage";
@@ -107,6 +108,7 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
 
   const clean = await cleanupUnused(client, projectId, referencedKeys(current));
   await translateAfterSave(client, "projects", projectId, storedVersion);
+  refreshPublicSite();
   revalidatePath("/admin/works");
   revalidatePath(`/admin/works/${projectId}/edit`);
   redirect(adminPath(`/works/${projectId}/edit?saved=${clean ? "1" : "media"}`));
@@ -127,6 +129,7 @@ export async function setProjectStatus(_previous: AdminResult, form: FormData) {
   if (!result.data) return stale;
   revalidatePath("/admin/works");
   if (next === "published") await translateAfterSave(client, "projects", id, result.data.updated_at);
+  refreshPublicSite();
   revalidatePath(`/admin/works/${id}/edit`);
   if (view === "editor") redirect(adminPath(`/works/${id}/edit?saved=${next}`));
   return { notice: next === "published" ? "Работа опубликована." : "Работа снята с публикации." };
@@ -144,6 +147,7 @@ export async function deleteProject(_previous: AdminResult, form: FormData) {
   if (!result.data) return stale;
 
   const clean = await cleanupUnused(client, id, referencedKeys(result.data));
+  refreshPublicSite();
   revalidatePath("/admin/works");
   redirect(adminPath(`/works?deleted=${clean ? "1" : "media"}`));
 }

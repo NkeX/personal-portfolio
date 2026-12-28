@@ -11,7 +11,7 @@ Use [environment settings](ENVIRONMENT.md) for the application and [authenticati
 1. Confirm the deployment target, build commit and compatible PostgreSQL version. Keep public ingress closed for any incompatible schema transition.
 2. Start the intended local or hosted Supabase stack. Take a matching PostgreSQL and Storage snapshot and verify restore readiness using the [database guide](DATABASE.md).
 3. Review the migration plan against the exact target. On a local stack use `npx.cmd supabase@3.5.0 db push --local --dry-run` and then remove `--dry-run`. On a linked hosted project first verify the project reference, then review `db push --remote --dry-run` and apply with `--remote` only to that verified target.
-4. Build using the production configuration and start on loopback using `npm run start -- --hostname 127.0.0.1 --port 3000`. Validate the build locally before routing traffic.
+4. Build using the production configuration, with Supabase reachable because public pages are prerendered, and start on loopback using `npm run start -- --hostname 127.0.0.1 --port 3000`. Validate the build locally before routing traffic.
 5. For persistent operation, use the authorized existing tunnel and preserve the canonical Host when forwarding. Configure analytics trusted headers and exact origin. Complete the [smoke checklist](TESTING.md) and [SEO checks](SEO.md).
 6. For a temporary test, obtain permission and run `cloudflared tunnel --url http://127.0.0.1:3000`, optionally pointing to an isolated loopback test process. Add only its exact HTTPS origin to the test process analytics allowlist. Keep the canonical URL unchanged. Check noindex, visit reporting and that the test URL forwards the intended process. Stop the temporary connector after the check.
 

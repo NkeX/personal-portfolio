@@ -1,8 +1,8 @@
 import { PageviewTracker } from "@/components/site/pageview-tracker";
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
 import { publicMetadata } from "@/i18n/metadata";
-import { ProjectFilters } from "@/components/projects/project-filters";
-import { ProjectGrid } from "@/components/projects/project-grid";
+import { ProjectCard } from "@/components/projects/project-card";
+import { ProjectCatalog } from "@/components/projects/project-catalog";
 import styles from "@/components/projects/projects.module.css";
 import { getPublishedProjects } from "@/lib/projects/repository";
 
@@ -12,23 +12,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return publicMetadata(lang, "/works", `${labels.works} — NkeX`, labels.worksDescription);
 }
 
-export default async function WorksPage({
-  params, searchParams,
-}: {
-  params: Promise<{ lang: string }>;
-  searchParams: Promise<{ category?: string | string[] }>;
-}) {
+export default async function WorksPage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await pageLanguage(params);
-  const [projects, query, labels] = await Promise.all([
-    getPublishedProjects(lang),
-    searchParams, getDictionary(lang),
-  ]);
-  const category = typeof query.category === "string" && query.category ? query.category : null;
+  const [projects, labels] = await Promise.all([getPublishedProjects(lang), getDictionary(lang)]);
   const categories = [...new Map(projects.flatMap(({ category, categoryLabel }) =>
     category ? [[category, categoryLabel ?? category] as const] : [],
   ))].sort((a, b) => a[1].localeCompare(b[1], lang));
-
-  const filteredProjects = category ? projects.filter((project) => project.category === category) : projects;
 
   return (
     <main className={`content-container ${styles.listing}`}>
@@ -44,8 +33,19 @@ export default async function WorksPage({
         </h1>
         <p>{labels.summary}</p>
       </header>
-      {categories.length > 0 && <ProjectFilters lang={lang} labels={labels} categories={categories} activeCategory={category} />}
-      <ProjectGrid lang={lang} labels={labels} projects={filteredProjects} filtered={category !== null} />
+      <ProjectCatalog
+        lang={lang}
+        labels={{
+          all: labels.all, categories: labels.categories, projects: labels.projects,
+          noCategory: labels.noCategory, noWorks: labels.noWorks, showAll: labels.showAll,
+        }}
+        categories={categories}
+        items={projects.map((project, index) => ({
+          id: project.id,
+          category: project.category,
+          card: <ProjectCard lang={lang} labels={labels} project={project} eager={index < 3} />,
+        }))}
+      />
     </main>
   );
 }

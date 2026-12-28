@@ -3,10 +3,10 @@
 import { adminPath } from "@/lib/admin/paths";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { localePath, locales } from "@/i18n/config";
 import { z } from "zod";
 import { translateAfterSave } from "@/lib/translations/repository";
 import { mutationClient } from "@/lib/admin/mutation";
+import { refreshPublicSite } from "@/lib/admin/refresh";
 import { checked, failed, forbidden, invalid, items, lines, optionalOrder, optionalText, optionalUrl, order, parseFields, requiredText, revision, stale, status, uuid, type AdminResult } from "@/lib/admin/fields";
 import { skillCategories, workTypes } from "@/lib/admin/content-options";
 import { aboutIconKeys } from "@/components/about/about-icon";
@@ -41,6 +41,7 @@ export async function saveProfile(_state: AdminResult, form: FormData) {
   if (result.error) return result.error.code === "23505" ? stale : failed;
   if (!result.data) return stale;
   await translateAfterSave(client, "about_profile", result.data.id, result.data.updated_at);
+  refreshPublicSite();
   revalidatePath("/admin/about");
   return saved;
 }
@@ -69,6 +70,7 @@ export async function saveSkill(_state: AdminResult, form: FormData) {
   if (result.error) return result.error.code === "23503" ? { error: "Сначала сохраните профиль в разделе «Обо мне»." } : failed;
   if (!result.data) return stale;
   await translateAfterSave(client, "about_skills", result.data.id, result.data.updated_at);
+  refreshPublicSite();
   revalidatePath("/admin/skills");
   if (!id) redirect(adminPath(`/skills?edit=${result.data.id}&saved=1`));
   return saved;
@@ -83,6 +85,7 @@ export async function deleteSkill(_state: AdminResult, form: FormData) {
     .eq("updated_at", parsed.data.version).select("id").maybeSingle();
   if (result.error) return failed;
   if (!result.data) return stale;
+  refreshPublicSite();
   revalidatePath("/admin/skills");
   redirect(adminPath("/skills?deleted=1"));
 }
@@ -124,6 +127,7 @@ export async function saveExperience(_state: AdminResult, form: FormData) {
   if (result.error) return failed;
   if (!result.data) return stale;
   await translateAfterSave(client, "work_experience", result.data.id, result.data.updated_at);
+  refreshPublicSite();
   revalidatePath("/admin/experience");
   if (!id) redirect(adminPath(`/experience?edit=${result.data.id}&saved=1`));
   return saved;
@@ -138,6 +142,7 @@ export async function deleteExperience(_state: AdminResult, form: FormData) {
     .eq("updated_at", parsed.data.version).select("id").maybeSingle();
   if (result.error) return failed;
   if (!result.data) return stale;
+  refreshPublicSite();
   revalidatePath("/admin/experience");
   redirect(adminPath("/experience?deleted=1"));
 }
@@ -170,7 +175,7 @@ export async function saveSettings(_state: AdminResult, form: FormData) {
   if (result.error) return result.error.code === "23505" ? stale : failed;
   if (!result.data) return stale;
   await translateAfterSave(client, "site_settings", result.data.id, result.data.updated_at);
+  refreshPublicSite();
   revalidatePath("/admin/settings");
-  for (const locale of locales) revalidatePath(localePath(locale));
   return saved;
 }
