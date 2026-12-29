@@ -1,6 +1,7 @@
 import "server-only";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { Database } from "@/lib/supabase/database.types";
+import { dayStart, localDay, shiftDay } from "./days";
 
 export const periods = { today: "Сегодня", "7d": "7 дней", "30d": "30 дней", "90d": "90 дней" } as const;
 export type AnalyticsRange = keyof typeof periods;
@@ -14,18 +15,18 @@ export type Dimension = keyof typeof dimensions;
 export type AnalyticsDay = Database["public"]["Functions"]["analytics_daily"]["Returns"][number];
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>;
 
-export function utcPeriod(range: AnalyticsRange, now = new Date()) {
-  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  const duration = lengths[range] * 86_400_000;
-  const from = new Date(end - duration).toISOString();
+export function reportPeriod(range: AnalyticsRange, now = Date.now()) {
+  const end = shiftDay(localDay(now), 1);
+  const at = (days: number) => dayStart(shiftDay(end, -days)).toISOString();
+  const length = lengths[range];
   return {
-    current: { p_from: from, p_to: new Date(end).toISOString() },
-    previous: { p_from: new Date(end - 2 * duration).toISOString(), p_to: from },
+    current: { p_from: at(length), p_to: at(0) },
+    previous: { p_from: at(2 * length), p_to: at(length) },
   };
 }
 
 export async function getAnalytics(client: AdminClient, range: AnalyticsRange) {
-  const { current, previous } = utcPeriod(range);
+  const { current, previous } = reportPeriod(range);
   const sections = Object.entries(dimensions) as [Dimension, string][];
   const [overview, comparison, daily, ...results] = await Promise.all([
     client.rpc("analytics_overview", current).single(),

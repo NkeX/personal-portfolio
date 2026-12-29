@@ -22,10 +22,10 @@ Copy [the template](../.env.example) to `.env.local`. Only variables prefixed wi
 | `ADMIN_PATH` | Random segment of 16–64 lowercase letters, digits or hyphens, with no slashes. Invalid or missing settings disable owner routing. |
 | `ADMIN_GATE_SECRET` | Independently generated secret with at least 32 characters. |
 | `HOME_NAV_LAYOUT` | `rail` restores Home header. Other values use the default centered Home navigation. |
-| `ANALYTICS_SECRET` | Independent secret with at least 32 characters. Rotating it changes the daily IP hashes and can split open windows. |
+| `ANALYTICS_SECRET` | Independent secret with at least 32 characters. Rotating it changes the visitor hashes and can split a visit or count a visitor twice that day. |
 | `ANALYTICS_ORIGINS` | Comma-separated exact HTTP(S) origins permitted for analytics. Defaults to `NEXT_PUBLIC_SITE_URL`. Match scheme, host and port. |
-| `ANALYTICS_IP_HEADER` | Trusted client IP header, for example `cf-connecting-ip`. Vercel fallback is `x-vercel-forwarded-for`. Local QA without an IP header uses loopback. |
-| `ANALYTICS_COUNTRY_HEADER` | Trusted two-letter country header, for example `cf-ipcountry`. Vercel fallback is `x-vercel-ip-country`. Unknown values stay unset. |
+| `ANALYTICS_IP_HEADER` | Trusted client IP header, for example `cf-connecting-ip`. On Netlify use `x-nf-client-connection-ip`. Vercel fallback is `x-vercel-forwarded-for`. Local QA without an IP header uses loopback. |
+| `ANALYTICS_COUNTRY_HEADER` | Trusted two-letter country header, for example `cf-ipcountry`. Not needed on Netlify. Vercel fallback is `x-vercel-ip-country`. Unknown values stay unset. |
 | `ANALYTICS_ALLOW_LOCAL` | `1` permits loopback origins. Off by default. If a custom IP header is set it must still be present on the test request. |
 | `DEEPL_API_KEY` | API Free key ending in `:fx`. Empty disables provider calls. |
 | `DEEPL_API_URL` | Defaults to and must equal `https://api-free.deepl.com` if set. |

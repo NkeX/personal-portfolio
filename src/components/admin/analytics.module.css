@@ -16,6 +16,7 @@
 }
 
 .preference p,
+.method,
 .metrics small {
   color: var(--dash-muted);
 }
@@ -47,11 +48,12 @@
 .metrics,
 .breakdowns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 16px;
 }
 
+.method { max-width: 90ch; margin-bottom: 16px; }
 .metrics strong { overflow-wrap: anywhere; }
 .breakdowns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .breakdowns > section { margin-bottom: 0; min-width: 0; }
@@ -97,6 +99,7 @@
 
 @media (max-width: 1050px) {
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metrics > :first-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 600px) {

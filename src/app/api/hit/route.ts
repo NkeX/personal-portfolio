@@ -1,14 +1,16 @@
+import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { localDay, shiftDay } from "@/lib/analytics/days";
+import { recordPageView } from "@/lib/analytics/ingestion";
+import { ownDeviceCookie } from "@/lib/analytics/own-device";
 import { analyticsPath } from "@/lib/analytics/paths";
 import { browserDetails, identifyVisitor, referrerHost, visitorLocation } from "@/lib/analytics/visitor";
-import { securityDatabase } from "@/lib/analytics/ingestion";
 
 export const runtime = "nodejs";
 
 const payloadSchema = z.object({ eventId: z.uuidv4(), path: z.string().max(512), referrer: z.string().max(1024).default("") }).strict();
 const maxBytes = 1024;
 const minute = 60_000;
-const day = 24 * 60 * minute;
 const maxBuckets = 10_000;
 const buckets = new Map<string, { started: number; count: number }>();
 let lastCleanup = 0;
@@ -48,7 +50,7 @@ async function parseBody(request: Request) {
   return parsed.success ? parsed.data : null;
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const reply = new Response(null, { status: 204 });
   try {
     const secret = process.env.ANALYTICS_SECRET;
@@ -58,7 +60,8 @@ export async function POST(request: Request) {
     if (!secret || secret.length < 32 || !origin || origin.origin !== originHeader
       || !["https:", "http:"].includes(origin.protocol) || origin.host !== request.headers.get("host")?.toLowerCase()
       || (fetchSite && fetchSite !== "same-origin") || process.env.VERCEL_ENV === "preview"
-      || request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") return reply;
+      || request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1"
+      || request.cookies.get(ownDeviceCookie)?.value === "1") return reply;
 
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
     const allowedOrigins = (process.env.ANALYTICS_ORIGINS || process.env.NEXT_PUBLIC_SITE_URL || "")
@@ -75,14 +78,15 @@ export async function POST(request: Request) {
     if (!payload || !route) return reply;
 
     const now = Date.now();
-    const hash = identifyVisitor(secret, new Date(now).toISOString().slice(0, 10), ip);
-    const previousHash = identifyVisitor(secret, new Date(now - day).toISOString().slice(0, 10), ip);
+    const today = localDay(now);
+    const hash = identifyVisitor(secret, today, ip, agent);
+    const previousHash = identifyVisitor(secret, shiftDay(today, -1), ip, agent);
     if (!allowHit(hash, now)) return reply;
 
-    await securityDatabase().query("select public.record_page_view($1::uuid,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [
+    await recordPageView([
       payload.eventId, route.path, route.locale, referrerHost(payload.referrer, origin), country,
       browser.device, browser.browser, browser.os, hash, previousHash,
-    ]);
+    ]).catch((error: { code?: string; message?: string }) => console.error("A page view was not stored:", error.code ?? error.message));
   } catch {
     // Invalid requests and unavailable telemetry must not affect the public site.
   }

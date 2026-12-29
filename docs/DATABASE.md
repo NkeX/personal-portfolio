@@ -19,6 +19,7 @@ Apply the files under [supabase/migrations](../supabase/migrations) in timestamp
 | 20261204000500 | Two-hour visits and historical compatibility |
 | 20261204000600 | Event UUID uniqueness, corrected breakdowns and expanded browser values |
 | 20261228000200 | Manual order of works |
+| 20261229000100 | Visitors beside visits, 30-minute visits and days in Tallinn |
 
 ```powershell
 npx.cmd supabase@3.5.0 db push --local --dry-run
@@ -40,7 +41,7 @@ Do not edit applied migrations or reset a data-bearing database to apply changes
 
 The `get_public_site_settings()` and `get_localized_site_settings(p_locale)` RPCs are security-definer projections. The latter overlays an eligible English description while retaining the same URL visibility. Analytics ingestion uses `record_page_view` with an event UUID; the older overloads remain defined with client execution revoked. `analytics_overview`, `analytics_daily` and `analytics_breakdown` check owner access. The retention function `purge_old_page_views()` is reserved for maintenance.
 
-The project trigger keeps `updated_at` current and sets or clears `published_at` on status changes. The shared content trigger updates timestamps for About and settings. Indexes support published project ordering, visible skill lookup, experience ordering, analytics time and path scans and IP-hash windows. An event UUID has a unique index and remains nullable for old records. SQL checks enforce singleton IDs, date ranges, status consistency, project asset paths and gallery uniqueness.
+The project trigger keeps `updated_at` current and sets or clears `published_at` on status changes. The shared content trigger updates timestamps for About and settings. Indexes support published project ordering, visible skill lookup, experience ordering, analytics time and path scans and visitor hashes. An event UUID has a unique index and remains nullable for old records. SQL checks enforce singleton IDs, date ranges, status consistency, project asset paths and gallery uniqueness.
 
 ## Backup and recovery
 

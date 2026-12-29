@@ -8,10 +8,11 @@ npm.cmd run typecheck
 npm.cmd run test:locale
 npm.cmd run test:trailer
 npm.cmd run test:description
+npm.cmd run test:analytics
 npm.cmd run build
 ```
 
-`test:locale` exercises preference-cookie priority and weighted header negotiation, `test:trailer` checks YouTube links, and `test:description` checks that a description keeps its text when it is split into sections and saved again. Lint and typecheck enforce source and route contracts. The production build generates the actual App Router artifact. The two Supabase scripts are explicit integration commands, not invoked by these package scripts.
+`test:locale` exercises preference-cookie priority and weighted header negotiation, `test:trailer` checks YouTube links, and `test:description` checks that a description keeps its text when it is split into sections and saved again. `test:analytics` checks report days, visitor hashes and the country source. Lint and typecheck enforce source and route contracts. The production build generates the actual App Router artifact. The two Supabase scripts are explicit integration commands, not invoked by these package scripts.
 
 Use an isolated, loopback Supabase stack with all migrations applied. Both scripts receive local maintenance credentials on stdin, create temporary test fixtures and attempt cleanup. Use a fresh stack for the About test, which asserts that `about_profile` is empty.
 
@@ -31,8 +32,8 @@ The project script checks publish-versus-draft reading, ordinary account write d
 | Content | Create and edit temporary work, stale revision refusal, publish and unpublish, private preview, public exclusion of drafts, and delete the test record. Check visible and hidden settings and About entries. |
 | Media | Upload valid files, reject forged MIME, oversized and animated input; reorder, replace and remove objects; ensure attached public media disappears after unpublish. Test orphan cleanup after its grace period. |
 | Localization | Automatic translation, unchanged source skip, manual priority, provider failure retention, fallback, bulk continuation and real quota display. |
-| Analytics | Navigate, reload, go back and forward, switch languages and open another tab. Assert one row per opening and one row per retried UUID. Confirm prefetch, opt-out, DNT/GPC and blocked routes produce no rows. |
-| Attribution | Verify ten views from an Instagram entry create one attributed start. Use separate IPs and verify two-hour expiry and daily rotation. Compare report metrics and units with the actual SQL results. |
+| Analytics | Navigate, reload, go back and forward, switch languages and open another tab. Assert one row per opening and one row per retried UUID. Confirm prefetch, the owner's own browser, DNT/GPC and blocked routes produce no rows. |
+| Attribution | Verify ten views from an Instagram entry create one attributed start. Use separate IPs and verify the 30-minute pause and daily rotation. Compare report metrics and units with the actual SQL results. |
 | SEO | Canonical, hreflang, language, OG/Twitter, sitemap, robots, draft status and noindex on the temporary host. |
 | Network security | Verify loopback-only Next.js ingress, proxy header overwrite behavior, inaccessible local infrastructure and no unexpected public tunnel. |
 

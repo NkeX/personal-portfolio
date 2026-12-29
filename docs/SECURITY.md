@@ -12,7 +12,7 @@ Responses apply `nosniff`, `X-Frame-Options: DENY` and a referrer policy. Owner 
 
 Store owner identifiers, HMAC secrets and provider credentials only in protected server configuration. The application uses a publishable key and does not require a service-role key. Use elevated Supabase credentials only in isolated maintenance tools. Preserve the environment template without values and keep backups outside Git. Redact route segments and tokens from logs, including proxy logs which are outside Next.js logging rules.
 
-[Analytics](ANALYTICS.md) stores truncated daily keyed IP hashes, coarse user-agent categories and optional country and source host. It respects DNT, GPC and browser opt-out, and omits raw IP, raw User-Agent and full referrer URLs. The language preference cookie is separate. [DeepL](LOCALIZATION.md) receives selected source text when the owner edits or backfills it. Confirm content can be sent to a third party before processing confidential text.
+[Analytics](ANALYTICS.md) stores truncated daily keyed hashes of the IP and user agent, coarse user-agent categories and optional country and source host. It respects DNT and GPC, sets no cookie for visitors, and omits raw IP, raw User-Agent and full referrer URLs. The language preference cookie is separate. [DeepL](LOCALIZATION.md) receives selected source text when the owner edits or backfills it. Confirm content can be sent to a third party before processing confidential text.
 
 Database URL constraints enforce scheme and basic shape. The console validates complete URLs and rejects embedded credentials. For social links, the public reader also rejects credentials. Privileged SQL imports should use the same validation rules.
 

@@ -58,6 +58,7 @@ npm run typecheck
 npm run test:locale
 npm run test:trailer
 npm run test:description
+npm run test:analytics
 npm run build
 ```
 

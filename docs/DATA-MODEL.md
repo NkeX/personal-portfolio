@@ -106,7 +106,7 @@ The `id smallint` primary key defaults to and must equal 1. `site_name text` is 
 | `path`, `locale` | Required text for an allowed public route and `ru` or `en` |
 | `referrer_host`, `country` | Nullable normalized host up to 253 characters and two-letter uppercase country |
 | `device`, `browser`, `os` | Required text from allowlists; see [analytics](ANALYTICS.md) and the SQL constraints |
-| `visitor_hash` | Required 16-character lowercase hexadecimal hash |
+| `visitor_hash` | Required 16-character lowercase hexadecimal hash of the day, IP and browser |
 | `starts_visit`, `event_id` | Nullable boolean classification and unique UUID. Historic entries can lack either value. |
 | `owner.singleton`, `user_id` | Boolean primary key default true constrained to true, required UUID FK to `auth.users(id)` with cascade on delete |
 

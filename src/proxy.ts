@@ -3,6 +3,7 @@ import { defaultLocale, isLocale, localePath, publicRoute, type Locale } from "@
 import { siteOrigin } from "@/i18n/metadata";
 import { getDictionary } from "@/i18n/dictionary";
 import { negotiateLocale } from "@/i18n/negotiate";
+import { ownDeviceCookie, ownDeviceOptions } from "@/lib/analytics/own-device";
 import { adminGateHeader, getAdminConfig, signAdminGate } from "@/lib/admin/config";
 import { createAdminSupabaseClient, hasAdminCookie } from "@/lib/supabase/admin-client";
 
@@ -52,6 +53,9 @@ export async function proxy(request: NextRequest) {
       } catch {
         // The route verifies owner authorization independently.
       }
+    }
+    if (hasAdminCookie(request.cookies.getAll()) && !request.cookies.has(ownDeviceCookie)) {
+      response.cookies.set(ownDeviceCookie, "1", ownDeviceOptions(process.env.NODE_ENV === "production"));
     }
     return adminResponse(response);
   }

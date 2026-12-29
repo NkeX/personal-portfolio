@@ -1,7 +1,5 @@
 import { defaultLocale, isLocale, publicRoute } from "@/i18n/config";
 
-export const analyticsOptOutKey = "nkex-ignore";
-
 export function analyticsPath(value: string) {
   const incoming = value.split(/[?#]/, 1)[0];
   if (!incoming.startsWith("/") || incoming.length > 201) return null;

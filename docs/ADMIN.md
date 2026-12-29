@@ -12,7 +12,7 @@ Sign in through the configured [owner path](AUTH.md). The console exposes the fo
 | Experience | Create and edit roles, reorder achievements, configure dates and publication, and delete entries |
 | Settings | Edit site name, description and the four social URL/visibility pairs |
 | Translations | Review status, edit English values, retry, backfill and query remaining quota |
-| Visits | Inspect UTC ranges and visit or view breakdowns, and toggle collection in the current browser |
+| Visits | Inspect visitors, visits and views by day in Tallinn, with breakdowns, and toggle collection in the current browser |
 
 ## Project publishing workflow
 
@@ -32,4 +32,4 @@ Publish the profile before exposing visible skills. Use the visible switch per t
 
 Settings creates ID 1 on first save. Social URLs require HTTPS and no embedded credentials. A visible platform needs a URL. An off platform is rendered muted with no outbound link. Only supplied and enabled values leave the public settings projection.
 
-For English text, use the [translation workflow](LOCALIZATION.md) after saving source content. See [analytics](ANALYTICS.md) for what the report counts and how the browser opt-out behaves.
+For English text, use the [translation workflow](LOCALIZATION.md) after saving source content. See [analytics](ANALYTICS.md) for what the report counts and how your own browsers are left out.

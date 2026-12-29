@@ -3,7 +3,7 @@ import { Pool } from "pg";
 
 let pool: Pool | undefined;
 
-export function securityDatabase() {
+function securityDatabase() {
   const connectionString = process.env.SECURITY_DATABASE_URL;
 
   if (!connectionString) {
@@ -41,7 +41,10 @@ export function securityDatabase() {
         }
       } : {}),
       max: 4,
-      connectionTimeoutMillis: 2500,
+      // The host may freeze the process between requests, and a kept connection would be dead afterwards.
+      maxUses: 1,
+      connectionTimeoutMillis: 5000,
+      query_timeout: 5000,
       statement_timeout: 3000
     });
 
@@ -51,4 +54,10 @@ export function securityDatabase() {
   }
 
   return pool;
+}
+
+/** Tries twice: the event id keeps a view that was already stored from being counted again. */
+export async function recordPageView(values: (string | null)[]) {
+  const query = () => securityDatabase().query("select public.record_page_view($1::uuid,$2,$3,$4,$5,$6,$7,$8,$9,$10)", values);
+  await query().catch(query);
 }
