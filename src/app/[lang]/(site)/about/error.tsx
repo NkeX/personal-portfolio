@@ -6,12 +6,10 @@ import styles from "@/components/about/about.module.css";
 export default function AboutError({ retry }: { retry: () => void }) {
   const labels = useErrorLabels();
   return (
-    <main className={styles.content}>
-      <h1 className={styles.sectionTitle}>{labels.about}</h1>
-      <div className={styles.empty}>
-        <p>{labels.loadError}</p>
-        <button className={styles.retry} type="button" onClick={retry}>{labels.retry}</button>
-      </div>
+    <main className={styles.error}>
+      <h1>{labels.about}</h1>
+      <p>{labels.loadError}</p>
+      <button type="button" onClick={retry}>{labels.retry}</button>
     </main>
   );
 }

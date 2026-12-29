@@ -6,8 +6,10 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { ProjectFilters } from "./project-filters";
 import { ProjectGrid } from "./project-grid";
+import styles from "./catalog.module.css";
 
-export type CatalogLabels = Pick<Dictionary, "all" | "categories" | "projects" | "noCategory" | "noWorks" | "showAll">;
+export type CatalogLabels = Pick<Dictionary,
+  "works" | "all" | "allCategories" | "categories" | "projects" | "noCategory" | "noWorks" | "showAll">;
 export type CatalogItem = { id: string; category: string | null; card: ReactNode };
 
 type CatalogProps = {
@@ -15,14 +17,25 @@ type CatalogProps = {
   labels: CatalogLabels;
   categories: [string, string][];
   items: CatalogItem[];
+  /** Opens the unfiltered list in place of the card with this id. */
+  poster: { id: string; content: ReactNode } | null;
 };
 
-function Catalog({ lang, labels, categories, items, category }: CatalogProps & { category: string | null }) {
-  const visible = category ? items.filter((item) => item.category === category) : items;
+function Catalog({ lang, labels, categories, items, poster, category }: CatalogProps & { category: string | null }) {
+  const opening = category === null ? poster : null;
+  const visible = items.filter((item) => category === null ? item.id !== opening?.id : item.category === category);
   return (
     <>
-      {categories.length > 0 && <ProjectFilters lang={lang} labels={labels} categories={categories} activeCategory={category} />}
-      <ProjectGrid lang={lang} labels={labels} items={visible} filtered={category !== null} />
+      {opening?.content}
+      <section className={styles.reel}>
+        <div className={styles.tools}>
+          <h1>{labels.works}</h1>
+          {categories.length > 0 && <ProjectFilters lang={lang} labels={labels} categories={categories} activeCategory={category} />}
+        </div>
+        {(visible.length > 0 || !opening) && (
+          <ProjectGrid lang={lang} labels={labels} items={visible} category={category} />
+        )}
+      </section>
     </>
   );
 }

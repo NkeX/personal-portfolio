@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { locales } from "@/i18n/config";
 import { pageLanguage } from "@/i18n/dictionary";
+import { fontVariables } from "../fonts";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -12,5 +13,5 @@ export default async function LocaleLayout({ children, params }: {
   params: Promise<{ lang: string }>;
 }) {
   const lang = await pageLanguage(params);
-  return <html lang={lang}><body>{children}</body></html>;
+  return <html lang={lang} className={fontVariables}><body>{children}</body></html>;
 }

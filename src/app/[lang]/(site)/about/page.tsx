@@ -1,10 +1,9 @@
 import { PageviewTracker } from "@/components/site/pageview-tracker";
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
 import { publicMetadata } from "@/i18n/metadata";
-import { AboutIcon } from "@/components/about/about-icon";
 import { AboutProfile } from "@/components/about/about-profile";
 import { ExperienceTimeline } from "@/components/about/experience-timeline";
-import styles from "@/components/about/about.module.css";
+import { Technologies } from "@/components/about/technologies";
 import { getAboutPageData } from "@/lib/about/repository";
 
 export const revalidate = 300;
@@ -22,16 +21,11 @@ export default async function AboutPage({ params }: Props) {
   const [{ profile, skills, experience }, labels] = await Promise.all([getAboutPageData(lang), getDictionary(lang)]);
 
   return (
-    <main className={styles.content}>
+    <main className="page-enter">
       <PageviewTracker path={`/${lang}/about`} />
-      <h1 className={`${styles.iconHeading} ${styles.sectionTitle}`}>
-        <span className={styles.axis}><AboutIcon name="user" /></span>
-        {labels.about}
-      </h1>
-      {profile ? <AboutProfile profile={profile} skills={skills} labels={labels} /> : (
-        <p className={styles.empty}>{labels.noProfile}</p>
-      )}
+      <AboutProfile profile={profile} labels={labels} />
       <ExperienceTimeline entries={experience} lang={lang} labels={labels} />
+      <Technologies skills={skills} focusAreas={profile?.focus_areas ?? []} labels={labels} />
     </main>
   );
 }

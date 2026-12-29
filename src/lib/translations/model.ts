@@ -22,7 +22,7 @@ const textFields = {
   },
   about_profile: { professional_title: "Специализация", subtitle: "Подзаголовок", description: "Описание профиля" },
   about_skills: { description: "Описание технологии" },
-  work_experience: { position: "Должность", location: "Местоположение", description: "Описание опыта" },
+  work_experience: { position: "Должность", company: "Компания или проект", location: "Местоположение", description: "Описание опыта" },
   site_settings: { description: "Описание сайта" },
 };
 

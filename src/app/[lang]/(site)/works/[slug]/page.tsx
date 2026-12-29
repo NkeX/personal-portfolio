@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ProjectContent } from "@/components/projects/project-content";
 import styles from "@/components/projects/projects.module.css";
+import { projectKind } from "@/lib/projects/kinds";
 import { getPublishedProjectBySlug } from "@/lib/projects/repository";
 import { PageviewTracker } from "@/components/site/pageview-tracker";
 import { getDictionary, pageLanguage } from "@/i18n/dictionary";
@@ -28,10 +29,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const [project, labels] = await Promise.all([getPublishedProjectBySlug(slug, lang), getDictionary(lang)]);
   if (!project) notFound();
   return (
-    <main className={`content-container ${styles.detail}`}>
+    <main className={`page-enter ${styles.detail}`}>
       <PageviewTracker path={`/${lang}/works/${slug}`} />
-      <LocaleLink lang={lang} path="/works" className={styles.textLink}>{labels.back}</LocaleLink>
-      <ProjectContent project={project} labels={labels} />
+      <LocaleLink lang={lang} path="/works" className={styles.back}>{labels.back}</LocaleLink>
+      <ProjectContent project={project} labels={labels} kind={projectKind(project, lang)} />
     </main>
   );
 }

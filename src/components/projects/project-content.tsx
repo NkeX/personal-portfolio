@@ -1,12 +1,15 @@
 import ru, { type Dictionary } from "@/i18n/dictionaries/ru";
 import type { Project } from "@/types/project";
-import { ProjectGallery } from "./project-gallery";
 import { youtubeId } from "@/lib/projects/trailer";
+import { bindShortWords } from "@/lib/typography";
+import { ProjectGallery } from "./project-gallery";
 import { ProjectMedia } from "./project-media";
 import { ProjectTrailer } from "./project-trailer";
 import styles from "./projects.module.css";
 
-export function ProjectContent({ project, labels = ru }: { project: Project; labels?: Dictionary }) {
+export function ProjectContent({ project, labels = ru, kind = project.categoryLabel }: {
+  project: Project; labels?: Dictionary; kind?: string | null;
+}) {
   const trailer = youtubeId(project.trailer_url);
   const cover = (
     <ProjectMedia
@@ -14,7 +17,7 @@ export function ProjectContent({ project, labels = ru }: { project: Project; lab
       alt={`${labels.cover}: ${project.title}`}
       missing={labels.noDetailCover}
       unavailable={labels.imageError}
-      sizes="(max-width: 1152px) 94vw, 1088px"
+      sizes="(max-width: 1512px) 90vw, 1360px"
       eager
     />
   );
@@ -23,8 +26,8 @@ export function ProjectContent({ project, labels = ru }: { project: Project; lab
     <article>
       <header className={styles.detailIntro}>
         <h1>{project.title}</h1>
-        {project.category && <p className={styles.category}>{project.categoryLabel}</p>}
-        <p className={styles.summary}>{project.short_description}</p>
+        {kind && <p className={styles.category}>{kind}</p>}
+        <p className={styles.summary}>{bindShortWords(project.short_description)}</p>
       </header>
       {trailer ? (
         <ProjectTrailer id={trailer} title={`${labels.trailer}: ${project.title}`} play={labels.playTrailer}>{cover}</ProjectTrailer>
@@ -53,7 +56,10 @@ export function ProjectContent({ project, labels = ru }: { project: Project; lab
       )}
       {project.project_url && (
         <p className={styles.detailSection}>
-          <a className={`${styles.textLink} ${styles.externalLink}`} href={project.project_url} rel="noopener noreferrer">{labels.openProject}</a>
+          <a className={styles.externalLink} href={project.project_url} rel="noopener noreferrer">
+            {labels.openProject}
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16 16 3M5 3h11v11" /></svg>
+          </a>
         </p>
       )}
     </article>

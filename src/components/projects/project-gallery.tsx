@@ -7,7 +7,7 @@ import { ProjectMedia } from "./project-media";
 import { ProjectViewer, type ViewerLabels } from "./project-viewer";
 import styles from "./projects.module.css";
 
-const thumbnailSizes = "(max-width: 639px) 94vw, (max-width: 1152px) 46vw, 535px";
+const thumbnailSizes = "(max-width: 639px) 92vw, (max-width: 1512px) 45vw, 663px";
 
 type GalleryLabels = ViewerLabels & Pick<Dictionary, "noDetailCover" | "openImage">;
 

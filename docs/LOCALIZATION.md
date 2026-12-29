@@ -11,7 +11,7 @@ Static interface copy lives in `src/i18n/dictionaries`. Keep dictionary keys in 
 | Projects | Title, descriptions, category label, gallery captions, SEO title and description |
 | Profile | Specialization, subtitle, description and focus areas |
 | Skills | Description |
-| Experience | Position, location, description and achievements |
+| Experience | Position, company, location, description and achievements |
 | Settings | Site description |
 
 Translation records use `translations.en.entries`. Each entry contains a source fingerprint, value and `manual` flag. Gallery entries are keyed by storage path; list entries use fingerprints of source items. Slugs, URLs, technology names and other identifiers remain stable. Localized content is read from Supabase using the applicable row policy or settings projection. Page rendering never makes a provider request.

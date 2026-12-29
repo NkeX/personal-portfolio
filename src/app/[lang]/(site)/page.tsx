@@ -4,6 +4,7 @@ import { localePath } from "@/i18n/config";
 import { publicMetadata, siteOrigin } from "@/i18n/metadata";
 import { Hero } from "@/components/home/hero";
 import styles from "@/components/home/home.module.css";
+import { NetworkBackground } from "@/components/site/network-background";
 import { getSiteSettings } from "@/lib/site/settings";
 
 export const revalidate = 300;
@@ -27,6 +28,7 @@ export default async function HomePage({ params }: Props) {
   const centerNavigation = process.env.HOME_NAV_LAYOUT !== "rail";
   return (
     <div className={styles.page} data-public-home data-home-nav={centerNavigation ? "center" : "rail"}>
+      <NetworkBackground />
       <PageviewTracker path={`/${lang}`} />
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema }} />}
       <Hero

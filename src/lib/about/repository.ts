@@ -14,7 +14,7 @@ export async function getAboutPageData(lang: Locale = "ru"): Promise<AboutPageDa
       .eq("status", "published")
       .maybeSingle(),
     readAll((from, to) => client.from("about_skills")
-      .select("id,name,category,icon_key,description,translations")
+      .select("id,name,category,description,translations")
       .eq("is_visible", true)
       .order("sort_order").order("name").order("id")
       .range(from, to)),
@@ -52,6 +52,7 @@ export async function getAboutPageData(lang: Locale = "ru"): Promise<AboutPageDa
       return {
         ...row,
         position: localizedText(translated, "position", row.position),
+        company: localizedText(translated, "company", row.company),
         location: localizedText(translated, "location", row.location),
         description: localizedText(translated, "description", row.description),
         achievements: localizedList(translated, "achievements", row.achievements),

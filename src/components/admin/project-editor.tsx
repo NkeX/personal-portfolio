@@ -135,7 +135,7 @@ export function ProjectEditor({ project, base }: { project?: ProjectRow; base: s
                 event.currentTarget.value = "";
               }} />
           </label>
-          <p className={styles.muted}>До 5 МиБ на файл. Порядок меняют кнопки со стрелками.</p>
+          <p className={styles.muted}>До 5 МиБ на файл. Порядок меняют кнопки со стрелками. У закреплённой работы первое изображение становится фоном первого экрана.</p>
           {gallery.map((image, index) => <div key={image.key} className={`${styles.galleryPreview} ${styles.divided}`}>
             <span className={styles.thumb}><Image src={image.url} alt="" fill unoptimized /></span>
             <Field label={`Альтернативный текст ${index + 1}`}><input value={image.alt} maxLength={240} onChange={(event) =>

@@ -1,3 +1,4 @@
+import { bindShortWords } from "@/lib/typography";
 import styles from "./about.module.css";
 
 export function AboutText({ text }: { text: string | null }) {
@@ -6,7 +7,7 @@ export function AboutText({ text }: { text: string | null }) {
 
   return (
     <div className={styles.paragraphs}>
-      {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+      {paragraphs.map((paragraph, index) => <p key={index}>{bindShortWords(paragraph)}</p>)}
     </div>
   );
 }

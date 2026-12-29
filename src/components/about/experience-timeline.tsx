@@ -1,66 +1,70 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { WorkExperience } from "@/types/about";
-import { AboutIcon } from "./about-icon";
 import { AboutText } from "./about-text";
 import styles from "./about.module.css";
 
-function Month({ date, lang }: { date: string; lang: Locale }) {
-  const month = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" });
-  return <time dateTime={date}>{month.format(new Date(date))}</time>;
+function Month({ date, lang, opening }: { date: string; lang: Locale; opening?: boolean }) {
+  const day = new Date(date);
+  const month = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }).format(day);
+  const text = `${month} ${day.getUTCFullYear()}`;
+  return <time dateTime={date.slice(0, 7)}>{opening ? text.charAt(0).toLocaleUpperCase(lang) + text.slice(1) : text}</time>;
 }
+
+function Period({ item, lang, labels }: { item: WorkExperience; lang: Locale; labels: Dictionary }) {
+  const { start_date: start, end_date: end, is_current: current } = item;
+  const place = item.location?.trim() || (item.work_type && labels[item.work_type]);
+  return (
+    <div className={styles.period}>
+      <p>
+        {start && <Month date={start} lang={lang} opening />}
+        {start && (current || end) && " — "}
+        {current ? labels.present : end && <Month date={end} lang={lang} opening={!start} />}
+      </p>
+      {place && <p>{place}</p>}
+    </div>
+  );
+}
+
+const cyrillic = /\p{Script=Cyrillic}/u;
 
 function ExperienceItem({ item, lang, labels }: { item: WorkExperience; lang: Locale; labels: Dictionary }) {
   const link = item.company_url ? URL.parse(item.company_url) : null;
   const companyUrl = link && ["http:", "https:"].includes(link.protocol) && !link.username && !link.password
     ? link.href
     : null;
-  const workType = item.work_type ? labels[item.work_type] : null;
-  const location = item.location?.trim();
+  const company = item.company?.trim();
+  // A company that has no translation yet stays in the small line instead of the heading.
+  const leading = company && (lang === "ru" || !cyrillic.test(company));
+  const [title, note] = leading ? [company, item.position] : [item.position, company];
   const achievements = item.achievements.filter((achievement) => achievement.trim());
   const technologies = item.technologies.filter((technology) => technology.trim());
 
   return (
-    <li className={styles.entry}>
-      <article>
-        <h3 className={`${styles.iconHeading} ${styles.position}`}>
-          <AboutIcon name="user" />
-          <span>{item.position}{item.company?.trim() && <> <span className={styles.company}>· {item.company}</span></>}</span>
+    <li className={styles.row}>
+      <Period item={item} lang={lang} labels={labels} />
+      <article className={styles.job}>
+        <h3>
+          {companyUrl ? (
+            <a href={companyUrl} target="_blank" rel="noopener noreferrer">
+              {title}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15" /></svg>
+            </a>
+          ) : title}
         </h3>
-        {(location || workType) && (
-          <p className={`${styles.iconHeading} ${styles.location}`}>
-            <AboutIcon name="globe" />
-            <span>{[location, workType].filter(Boolean).join(" · ")}</span>
-          </p>
-        )}
-        {(item.start_date || item.end_date || item.is_current) && (
-          <p className={`${styles.iconHeading} ${styles.period}`}>
-            <AboutIcon name="calendar" />
-            <span>
-              {item.start_date && <Month date={item.start_date} lang={lang} />}
-              {item.start_date && (item.is_current || item.end_date) && " — "}
-              {item.is_current ? labels.present : item.end_date && <Month date={item.end_date} lang={lang} />}
-            </span>
-          </p>
-        )}
+        {note && <p className={styles.position}>{note}</p>}
         <AboutText text={item.description} />
+        {technologies.length > 0 && <p className={styles.tools}>{technologies.join(", ")}</p>}
         {achievements.length > 0 && (
-          <section className={styles.achievements}>
-            <h4 className={styles.iconHeading}><AboutIcon name="achievements" />{labels.achievements}</h4>
+          <details className={styles.achievements}>
+            <summary>
+              {labels.achievements}
+              <svg viewBox="0 0 16 10" aria-hidden="true"><path d="m2 2 6 6 6-6" /></svg>
+            </summary>
             <ul>
               {achievements.map((achievement, index) => <li key={index}>{achievement}</li>)}
             </ul>
-          </section>
-        )}
-        {technologies.length > 0 && (
-          <ul className={styles.chips} aria-label={labels.usedTools}>
-            {technologies.map((technology, index) => <li className={styles.chip} key={index}>{technology}</li>)}
-          </ul>
-        )}
-        {companyUrl && (
-          <p><a className={styles.companyLink} href={companyUrl}>
-            {item.company?.trim() ? `${labels.companyWebsite}: ${item.company}` : `${labels.experienceLink}: ${item.position}`}
-          </a></p>
+          </details>
         )}
       </article>
     </li>
@@ -69,14 +73,9 @@ function ExperienceItem({ item, lang, labels }: { item: WorkExperience; lang: Lo
 
 export function ExperienceTimeline({ entries, lang, labels }: { entries: WorkExperience[]; lang: Locale; labels: Dictionary }) {
   return (
-    <section className={styles.experience} aria-labelledby="experience-title">
-      <h2 className={`${styles.iconHeading} ${styles.sectionTitle} ${styles.experienceTitle}`} id="experience-title">
-        <span className={styles.axis}><AboutIcon name="briefcase" /></span>
-        {labels.experience}
-      </h2>
-      {entries.length === 0 ? (
-        <p className={styles.empty}>{labels.noExperience}</p>
-      ) : (
+    <section className={styles.section} aria-labelledby="experience-title">
+      <h2 id="experience-title">{labels.experience}</h2>
+      {entries.length === 0 ? <p>{labels.noExperience}</p> : (
         <ol className={styles.timeline}>
           {entries.map((item) => <ExperienceItem key={item.id} item={item} lang={lang} labels={labels} />)}
         </ol>
