@@ -12,3 +12,5 @@ Open Graph and Twitter share the page title and description. Project detail uses
 2. Fetch the sitemap and robots file; check published and draft slugs and make sure owner routes are absent. Test the social PNG and a project cover directly.
 3. On an approved temporary host, check `X-Robots-Tag: noindex` on public HTML and verify the canonical still points at the production origin.
 4. After the owner restores public access, verify site control in Google Search Console using the existing account and submit the canonical sitemap. Domain verification may require owner-approved DNS operations. Use Search Console to observe indexing status.
+
+Two files in `public/` belong to search engines and must stay there. `google….html` confirms ownership in Google Search Console, which stops working without it. The `.txt` file holds the public IndexNow key; Yandex and Bing check it when page addresses are sent to them.
