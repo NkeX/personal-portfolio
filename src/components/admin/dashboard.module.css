@@ -159,6 +159,16 @@
 .galleryPreview { display: grid; grid-template-columns: 65px minmax(0, 1fr); gap: 8px; align-items: center; }
 .galleryPreview > .actions { grid-column: 1 / -1; }
 .galleryPreview .field { margin: 0; }
+/* The public page of a work inside the console, without the site header. */
+.sitePreview[data-public-site] {
+  --public-nav-height: 0px;
+  --gutter: clamp(18px, 5.1cqw, 76px);
+  --edge: var(--gutter);
+  min-height: 0;
+  overflow: clip;
+  border: 1px solid var(--dash-border);
+  border-radius: 8px;
+}
 .dialog {
   max-width: min(30rem, calc(100vw - 2rem));
   margin: auto;

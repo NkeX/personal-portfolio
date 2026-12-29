@@ -6,8 +6,9 @@ import { uuid } from "@/lib/admin/fields";
 import { adminAssetUrl } from "@/lib/projects/assets";
 import { toProject } from "@/lib/projects/repository";
 import { ProjectContent } from "@/components/projects/project-content";
-import { Heading, Panel } from "@/components/admin/dashboard";
+import { Heading } from "@/components/admin/dashboard";
 import styles from "@/components/admin/dashboard.module.css";
+import { fontVariables } from "@/app/fonts";
 
 export default async function PreviewProject({ params }: { params: Promise<{ id: string }> }) {
   const client = await requireAdmin();
@@ -21,6 +22,8 @@ export default async function PreviewProject({ params }: { params: Promise<{ id:
     <Heading title="Предпросмотр" description="Сохранённая версия работы">
       <Link href={adminPath(`/works/${data.id}/edit`)} className={styles.secondary}>К редактору</Link>
     </Heading>
-    <Panel><ProjectContent project={toProject(data, (path) => adminAssetUrl(adminPath(), path))} /></Panel>
+    <div className={`${styles.sitePreview} ${fontVariables}`} data-public-site>
+      <ProjectContent project={toProject(data, (path) => adminAssetUrl(adminPath(), path))} />
+    </div>
   </>;
 }

@@ -57,6 +57,7 @@ npm run lint
 npm run typecheck
 npm run test:locale
 npm run test:trailer
+npm run test:description
 npm run build
 ```
 

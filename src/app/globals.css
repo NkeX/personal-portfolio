@@ -109,6 +109,13 @@ body:has(> [data-public-site]) {
   }
 }
 
+/* The case page draws its own line above the footer. */
+[data-public-site]:has([data-case]) > [data-public-footer] {
+  margin-top: clamp(4px, 1vw, 15px);
+  padding-top: 0;
+  border: 0;
+}
+
 /* Home keeps its single centred line under the logo. */
 [data-public-site]:has([data-public-home]) > [data-public-footer] {
   display: grid;

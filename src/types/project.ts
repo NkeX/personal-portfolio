@@ -3,6 +3,8 @@ export type ProjectStatus = "draft" | "published";
 export type ProjectGalleryImage = {
   path: string;
   alt: string;
+  /** Number of the description section this image illustrates, from 1. */
+  section?: number;
 };
 
 export type Project = {

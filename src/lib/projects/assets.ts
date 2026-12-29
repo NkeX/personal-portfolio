@@ -25,6 +25,7 @@ export function readGallery(value: Json): ProjectGalleryImage[] {
   return value.flatMap((entry) => {
     if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
       typeof entry.path !== "string" || typeof entry.alt !== "string" || !isProjectAssetPath(entry.path)) return [];
-    return [{ path: entry.path, alt: entry.alt }];
+    const { path, alt, section } = entry;
+    return [{ path, alt, ...(typeof section === "number" && section > 0 && { section }) }];
   });
 }

@@ -13,7 +13,9 @@ const shadeRange = 0.68;
 /** Numbers stored per grain: x, y, size and two scatter directions. */
 const stride = 5;
 
-type Grains = { data: Float32Array; ends: number[] };
+type Box = { left: number; top: number; right: number; bottom: number };
+/** `touched` is the part changed by the pointer in the last frame, null when everything has to be drawn. */
+type Grains = { data: Float32Array; ends: number[]; touched: Box | null };
 
 function readWordmark() {
   const canvas = document.createElement("canvas");
@@ -56,15 +58,41 @@ function createGrains(pixels: Uint8ClampedArray, { width, height }: Surface): Gr
     data.set(group, end);
     return end += group.length;
   });
-  return { data, ends };
+  return { data, ends, touched: null };
 }
 
-function drawGrains({ context, width, height }: Surface, { data, ends }: Grains, { x, y, power, intro }: Motion) {
+/** The part that differs from the last frame: around the pointer now and around it before. */
+function changedPart(before: Box | null, now: Box | null, { width, height, scale }: Surface): Box {
+  if (!before) return { left: 0, top: 0, right: width, bottom: height };
+  const area = now ?? before;
+  // Whole pixels, otherwise the border of the redrawn part would show.
+  return {
+    left: Math.floor(Math.min(before.left, area.left) * scale) / scale,
+    top: Math.floor(Math.min(before.top, area.top) * scale) / scale,
+    right: Math.ceil(Math.max(before.right, area.right) * scale) / scale,
+    bottom: Math.ceil(Math.max(before.bottom, area.bottom) * scale) / scale,
+  };
+}
+
+function drawGrains(surface: Surface, grains: Grains, { x, y, power, intro }: Motion) {
+  const { context, width, height } = surface;
+  const { data, ends } = grains;
   const pointerX = width * x;
   const pointerY = height * y;
   const radius = width * 0.134;
   const moving = power > 0 || intro > 0;
-  context.clearRect(0, 0, width, height);
+  // No grain lands farther than this from the pointer that pushes it.
+  const reach = radius * 1.3 + 3;
+  const touched = power > 0 && intro === 0
+    ? { left: pointerX - reach, top: pointerY - reach, right: pointerX + reach, bottom: pointerY + reach } : null;
+  const { left, top, right, bottom } = changedPart(intro > 0 ? null : grains.touched, touched, surface);
+  grains.touched = touched;
+
+  context.save();
+  context.beginPath();
+  context.rect(left, top, right - left, bottom - top);
+  context.clip();
+  context.clearRect(left, top, right - left, bottom - top);
   context.fillStyle = "#f8f6ec";
 
   let index = 0;
@@ -87,10 +115,12 @@ function drawGrains({ context, width, height }: Surface, { data, ends }: Grains,
         grainX += intro * spreadX * width * 0.27;
         grainY += intro * spreadY * height * 0.6;
       }
-      context.fillRect(grainX, grainY, data[index + 2], data[index + 2]);
+      const size = data[index + 2];
+      if (grainX > right || grainY > bottom || grainX + size < left || grainY + size < top) continue;
+      context.fillRect(grainX, grainY, size, size);
     }
   });
-  context.globalAlpha = 1;
+  context.restore();
 }
 
 /** The wordmark made of grains; it also moves the thread rendered in the same parent. */

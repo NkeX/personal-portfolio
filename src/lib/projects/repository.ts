@@ -27,9 +27,9 @@ export function toProject(row: ProjectRow, assetUrl: (path: string) => string | 
     seo_description: localize("seo_description", row.seo_description ?? null),
     project_url: url && (url.protocol === "https:" || url.protocol === "http:") ? url.href : null,
     cover_image: row.cover_image ? assetUrl(row.cover_image) : null,
-    gallery: readGallery(row.gallery).flatMap(({ path, alt }) => {
+    gallery: readGallery(row.gallery).flatMap(({ path, alt, section }) => {
       const src = assetUrl(path);
-      return src ? [{ path: src, alt: localizedText(translation, `gallery:${path}`, alt) }] : [];
+      return src ? [{ path: src, alt: localizedText(translation, `gallery:${path}`, alt), section }] : [];
     }),
   };
 }

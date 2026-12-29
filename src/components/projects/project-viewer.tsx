@@ -23,8 +23,10 @@ function canPan(area: HTMLElement, from: Point, to: { clientX: number; clientY: 
   return x > 0 ? area.scrollLeft > 0 : area.scrollLeft < area.scrollWidth - area.clientWidth - 1;
 }
 
-export function ProjectViewer({ images, index, previewSizes, labels, onSelect, onClose }: {
-  images: ProjectGalleryImage[]; index: number; previewSizes: string; labels: ViewerLabels;
+const twoDigits = (value: number) => String(value).padStart(2, "0");
+
+export function ProjectViewer({ title, images, index, previewSizes, labels, onSelect, onClose }: {
+  title: string; images: ProjectGalleryImage[]; index: number; previewSizes: string; labels: ViewerLabels;
   onSelect: (index: number) => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -136,14 +138,14 @@ export function ProjectViewer({ images, index, previewSizes, labels, onSelect, o
       onTouchEnd={endTouch}
     >
       <div className={styles.bar}>
-        <span className={styles.count}>{index + 1} / {images.length}</span>
+        <span className={styles.title}>{title}</span>
         <button type="button" aria-label={zoom ? labels.zoomOut : labels.zoomIn} disabled={failed} onClick={() => toggleZoom()}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={`M20 20l-4.3-4.3M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M7.5 10.5h6${zoom ? "" : "M10.5 7.5v6"}`} />
+            <path d={`M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5.5 5.5M7 10.5h7${zoom ? "" : "M10.5 7v7"}`} />
           </svg>
         </button>
         <button type="button" aria-label={labels.closeImage} onClick={() => dialog.current?.close()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20" /></svg>
         </button>
       </div>
       <div
@@ -176,16 +178,17 @@ export function ProjectViewer({ images, index, previewSizes, labels, onSelect, o
         )}
       </div>
       <div className={styles.footer}>
-        {images.length > 1 && (
-          <button type="button" className={styles.previous} aria-label={labels.previousImage} onClick={() => show(-1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-          </button>
-        )}
         <p aria-live="polite">{alt}</p>
         {images.length > 1 && (
-          <button type="button" className={styles.next} aria-label={labels.nextImage} onClick={() => show(1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-          </button>
+          <div className={styles.pager}>
+            <button type="button" aria-label={labels.previousImage} onClick={() => show(-1)}>
+              <svg viewBox="0 0 28 16" aria-hidden="true"><path d="M27 8H1.5M8.5 1l-7 7 7 7" /></svg>
+            </button>
+            <span><b>{twoDigits(index + 1)}</b> / {twoDigits(images.length)}</span>
+            <button type="button" aria-label={labels.nextImage} onClick={() => show(1)}>
+              <svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h25.5M19.5 1l7 7-7 7" /></svg>
+            </button>
+          </div>
         )}
       </div>
     </dialog>

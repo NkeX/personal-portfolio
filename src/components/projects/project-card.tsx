@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
-import { LocaleLink } from "@/i18n/locale-link";
+import { IntentLink } from "@/i18n/intent-link";
 import { projectKind } from "@/lib/projects/kinds";
 import { projectName } from "@/lib/projects/name";
 import { bindShortWords } from "@/lib/typography";
@@ -13,7 +13,7 @@ export function ProjectCard({ project, eager, lang, labels }: {
   project: Project; eager: boolean; lang: Locale; labels: Dictionary;
 }) {
   return (
-    <LocaleLink lang={lang} path={`/works/${project.slug}`} className={styles.card} prefetch={false}>
+    <IntentLink lang={lang} path={`/works/${project.slug}`} className={styles.card}>
       <div className={styles.frame}>
         <ProjectMedia
           path={project.cover_image}
@@ -31,6 +31,6 @@ export function ProjectCard({ project, eager, lang, labels }: {
       </div>
       <p>{bindShortWords(project.short_description)}</p>
       <ProjectNavigationStatus label={labels.loading} />
-    </LocaleLink>
+    </IntentLink>
   );
 }

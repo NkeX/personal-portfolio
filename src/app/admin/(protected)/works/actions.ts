@@ -10,6 +10,7 @@ import { mutationClient } from "@/lib/admin/mutation";
 import { refreshPublicSite } from "@/lib/admin/refresh";
 import { checked, failed, forbidden, invalid, items, lines, optionalText, optionalUrl, parseFields, requiredText, revision, stale, status, uuid, type AdminResult } from "@/lib/admin/fields";
 import { isProjectAssetPath, readGallery } from "@/lib/projects/assets";
+import { readDescription, writeDescription } from "@/lib/projects/description";
 import { trailerUrl, youtubeId } from "@/lib/projects/trailer";
 import { cleanupUnused, readUpload, referencedKeys, uploadAsset, uploadBatchLimit, UploadError } from "@/lib/admin/project-storage";
 
@@ -33,10 +34,13 @@ const projectSchema = z.object({
   keepCover: z.enum(["yes", "no"]),
   intent: z.enum(["save", "draft", "published"]),
 });
+const caption = { alt: z.string().trim().max(240), section: z.int().min(1).optional() };
 const gallerySchema = z.array(z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("existing"), key: z.string().refine(isProjectAssetPath), alt: z.string().trim().max(240) }),
-  z.object({ kind: z.literal("new"), key: uuid, alt: z.string().trim().max(240) }),
+  z.object({ kind: z.literal("existing"), key: z.string().refine(isProjectAssetPath), ...caption }),
+  z.object({ kind: z.literal("new"), key: uuid, ...caption }),
 ]));
+
+const plainText = (description: string | null) => writeDescription(readDescription(description));
 
 export async function saveProject(_previous: AdminResult, form: FormData) {
   const client = await mutationClient();
@@ -66,6 +70,9 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
   const retained = new Set(readGallery(current?.gallery ?? []).map(({ path }) => path));
   if (gallery.data.some((item) => item.kind === "existing" && !retained.has(item.key))) return invalid;
 
+  // Line breaks alone must not make the stored translation outdated.
+  if (current && plainText(current.description) === plainText(fields.description)) fields.description = current.description;
+
   const projectId = id || randomUUID();
   const nextStatus = intent === "save" ? current?.status ?? "draft" : intent;
   let cover = keepCover === "yes" ? current?.cover_image ?? null : null;
@@ -92,7 +99,7 @@ export async function saveProject(_previous: AdminResult, form: FormData) {
       const path = image.kind === "existing"
         ? image.key
         : await uploadAsset(client, projectId, "gallery", uploads.get(image.key)!, attempted);
-      images.push({ path, alt: image.alt });
+      images.push({ path, alt: image.alt, ...(image.section && { section: image.section }) });
     }
 
     const record = {

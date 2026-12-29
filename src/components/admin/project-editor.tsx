@@ -10,6 +10,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { AdminForm } from "./admin-form";
 import { Panel, Publication } from "./dashboard";
 import { Field, RevisionFields } from "./fields";
+import { readPageText, SectionEditor, sectionNumber } from "./section-editor";
 import styles from "./dashboard.module.css";
 
 type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
@@ -25,6 +26,7 @@ export function ProjectEditor({ project, base }: { project?: ProjectRow; base: s
   const [gallery, setGallery] = useState<GalleryEntry[]>(() => readGallery(project?.gallery ?? []).map(({ path, alt }) => ({
     kind: "existing", key: path, url: adminAssetUrl(base, path) ?? "", alt,
   })));
+  const [text, setText] = useState(() => readPageText(project?.description ?? null, readGallery(project?.gallery ?? [])));
   const [error, setError] = useState("");
   const urls = useRef(new Set<string>());
 
@@ -82,31 +84,33 @@ export function ProjectEditor({ project, base }: { project?: ProjectRow; base: s
     <RevisionFields id={project?.id} version={project?.updated_at} />
     <input type="hidden" name="freshCover" value={cover?.key ?? ""} readOnly />
     <input type="hidden" name="keepCover" value={keepCover ? "yes" : "no"} readOnly />
-    <input type="hidden" name="gallery" value={JSON.stringify(gallery.map(({ kind, key, alt }) => ({ kind, key, alt })))} readOnly />
+    <input type="hidden" name="gallery" value={JSON.stringify(gallery.map(({ kind, key, alt }) => ({ kind, key, alt, section: sectionNumber(text, key) })))} readOnly />
     <div className={styles.two}>
-      <Panel title="Основная информация">
-        <Field label="Название"><input name="title" value={title} required minLength={2} maxLength={100}
-          onChange={(event) => {
-            setTitle(event.target.value);
-            if (!manualSlug) setSlug(makeSlug(event.target.value));
-          }} /></Field>
-        <Field label="Slug"><input name="slug" value={slug} required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-          onChange={(event) => { setManualSlug(true); setSlug(event.target.value); }} /></Field>
-        {!project && manualSlug && <button className={`${styles.secondary} mb-4`} type="button" onClick={() => {
-          setManualSlug(false);
-          setSlug(makeSlug(title));
-        }}>Сгенерировать из названия</button>}
-        {project && slug !== project.slug && <p className={`${styles.draft} mb-4`} role="status">После сохранения прежний публичный адрес перестанет работать.</p>}
-        <Field label="Категория"><input name="category" defaultValue={project?.category ?? ""} maxLength={80} /></Field>
-        <Field label="Краткое описание"><textarea name="short_description" required minLength={10} maxLength={240} defaultValue={project?.short_description} /></Field>
-        <Field label="Полное описание"><textarea name="description" rows={8} maxLength={24000} defaultValue={project?.description ?? ""} /></Field>
-        <Field label="Заголовок SEO"><input name="seo_title" maxLength={100} defaultValue={project?.seo_title ?? ""} /></Field>
-        <Field label="Описание SEO"><textarea name="seo_description" maxLength={240} defaultValue={project?.seo_description ?? ""} /></Field>
-        <Field label="Внешняя ссылка"><input name="project_url" type="url" defaultValue={project?.project_url ?? ""} /></Field>
-        <Field label="Трейлер, ссылка на YouTube"><input name="trailer_url" type="url" placeholder="https://youtu.be/…" defaultValue={project?.trailer_url ?? ""} /></Field>
-        <Field label="Технологии, по одной на строку"><textarea name="technologies" defaultValue={project?.technologies.join("\n")} maxLength={4000} /></Field>
-        <label><input name="is_featured" type="checkbox" defaultChecked={project?.is_featured} /> Избранная работа</label>
-      </Panel>
+      <div>
+        <Panel title="Основная информация">
+          <Field label="Название"><input name="title" value={title} required minLength={2} maxLength={100}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              if (!manualSlug) setSlug(makeSlug(event.target.value));
+            }} /></Field>
+          <Field label="Slug"><input name="slug" value={slug} required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+            onChange={(event) => { setManualSlug(true); setSlug(event.target.value); }} /></Field>
+          {!project && manualSlug && <button className={`${styles.secondary} mb-4`} type="button" onClick={() => {
+            setManualSlug(false);
+            setSlug(makeSlug(title));
+          }}>Сгенерировать из названия</button>}
+          {project && slug !== project.slug && <p className={`${styles.draft} mb-4`} role="status">После сохранения прежний публичный адрес перестанет работать.</p>}
+          <Field label="Категория"><input name="category" defaultValue={project?.category ?? ""} maxLength={80} /></Field>
+          <Field label="Краткое описание"><textarea name="short_description" required minLength={10} maxLength={240} defaultValue={project?.short_description} /></Field>
+          <Field label="Заголовок SEO"><input name="seo_title" maxLength={100} defaultValue={project?.seo_title ?? ""} /></Field>
+          <Field label="Описание SEO"><textarea name="seo_description" maxLength={240} defaultValue={project?.seo_description ?? ""} /></Field>
+          <Field label="Внешняя ссылка"><input name="project_url" type="url" defaultValue={project?.project_url ?? ""} /></Field>
+          <Field label="Трейлер, ссылка на YouTube"><input name="trailer_url" type="url" placeholder="https://youtu.be/…" defaultValue={project?.trailer_url ?? ""} /></Field>
+          <Field label="Технологии, по одной на строку"><textarea name="technologies" defaultValue={project?.technologies.join("\n")} maxLength={4000} /></Field>
+          <label><input name="is_featured" type="checkbox" defaultChecked={project?.is_featured} /> Избранная работа</label>
+        </Panel>
+        <SectionEditor text={text} onChange={setText} frames={gallery} />
+      </div>
       <div>
         <Panel title="Обложка">
           <label className={styles.upload} onDragOver={(event) => event.preventDefault()} onDrop={(event) => drop(event, "cover")}>

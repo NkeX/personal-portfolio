@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { wordmark } from "@/components/site/wordmark";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ru";
+import { IntentLink } from "@/i18n/intent-link";
 import { LocaleLink } from "@/i18n/locale-link";
 import styles from "./header.module.css";
 
@@ -47,16 +48,15 @@ export function Header({ lang, labels }: {
         {navigation.map(([path, label]) => {
           const current = active === localePath(lang, path);
           return (
-            <LocaleLink
+            <IntentLink
               key={path}
               path={path}
               lang={lang}
-              prefetch={path === "/" ? undefined : false}
               aria-current={current ? "page" : undefined}
             >
               {labels[label]}
               {current && <Underline />}
-            </LocaleLink>
+            </IntentLink>
           );
         })}
       </nav>

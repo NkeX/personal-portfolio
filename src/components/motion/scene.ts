@@ -1,4 +1,4 @@
-export type Surface = { context: CanvasRenderingContext2D; width: number; height: number };
+export type Surface = { context: CanvasRenderingContext2D; width: number; height: number; scale: number };
 
 /** Pointer position inside the area (0–1) and how strongly the scene reacts at this moment. */
 export type Motion = { x: number; y: number; clock: number; power: number; intro: number; step: number };
@@ -82,7 +82,7 @@ export function startScene<Model>(canvas: HTMLCanvasElement, options: SceneOptio
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
-    surface = { context, width, height };
+    surface = { context, width, height, scale };
     model = create(surface);
     cancelAnimationFrame(frame);
     render(performance.now());

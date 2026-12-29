@@ -3,7 +3,7 @@ import { Rain } from "@/components/motion/rain";
 import { Thread } from "@/components/motion/thread";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
-import { LocaleLink } from "@/i18n/locale-link";
+import { IntentLink } from "@/i18n/intent-link";
 import { publicMediaPath } from "@/lib/projects/assets";
 import { isGame } from "@/lib/projects/kinds";
 import { projectName } from "@/lib/projects/name";
@@ -17,7 +17,7 @@ export function ProjectPoster({ project, lang, labels }: { project: Project; lan
   const backdrop = project.gallery[0]?.path ?? project.cover_image;
 
   return (
-    <LocaleLink lang={lang} path={`/works/${project.slug}`} className={styles.poster} prefetch={false} data-poster>
+    <IntentLink lang={lang} path={`/works/${project.slug}`} className={styles.poster} data-poster>
       {backdrop && (
         <Image
           className={styles.still}
@@ -41,6 +41,6 @@ export function ProjectPoster({ project, lang, labels }: { project: Project; lan
         </span>
       </div>
       <ProjectNavigationStatus label={labels.loading} />
-    </LocaleLink>
+    </IntentLink>
   );
 }

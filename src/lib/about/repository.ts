@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createPublicSupabaseClient } from "@/lib/supabase/public-client";
 import type { AboutPageData } from "@/types/about";
 import type { Locale } from "@/i18n/config";
@@ -6,7 +7,7 @@ import { localizedList, localizedText, readTranslation } from "@/lib/translation
 
 const pageSize = 100;
 
-export async function getAboutPageData(lang: Locale = "ru"): Promise<AboutPageData> {
+export const getAboutPageData = cache(async (lang: Locale = "ru"): Promise<AboutPageData> => {
   const client = createPublicSupabaseClient({ prerender: true });
   const [profile, skills, experience] = await Promise.all([
     client.from("about_profile")
@@ -59,7 +60,7 @@ export async function getAboutPageData(lang: Locale = "ru"): Promise<AboutPageDa
       };
     }),
   };
-}
+});
 
 async function readAll<Row>(query: (from: number, to: number) => PromiseLike<{
   data: Row[] | null;

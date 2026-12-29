@@ -6,10 +6,12 @@
 npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run test:locale
+npm.cmd run test:trailer
+npm.cmd run test:description
 npm.cmd run build
 ```
 
-`test:locale` exercises preference-cookie priority and weighted header negotiation. Lint and typecheck enforce source and route contracts. The production build generates the actual App Router artifact. The two Supabase scripts are explicit integration commands, not invoked by these package scripts.
+`test:locale` exercises preference-cookie priority and weighted header negotiation, `test:trailer` checks YouTube links, and `test:description` checks that a description keeps its text when it is split into sections and saved again. Lint and typecheck enforce source and route contracts. The production build generates the actual App Router artifact. The two Supabase scripts are explicit integration commands, not invoked by these package scripts.
 
 Use an isolated, loopback Supabase stack with all migrations applied. Both scripts receive local maintenance credentials on stdin, create temporary test fixtures and attempt cleanup. Use a fresh stack for the About test, which asserts that `about_profile` is empty.
 

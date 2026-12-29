@@ -1,87 +1,4 @@
-/* Shared by the public case page and the owner preview, which keeps the console look. */
-
-.detailIntro {
-  display: grid;
-  gap: 0.75rem;
-  margin-block: 1.5rem;
-}
-
-.detailIntro h1 {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 650;
-  letter-spacing: -0.045em;
-  line-height: 1.04;
-  overflow-wrap: anywhere;
-}
-
-.detailIntro .summary {
-  max-width: 62ch;
-  font-size: clamp(1rem, 2vw, 1.125rem);
-}
-
-.summary,
-.description {
-  color: var(--color-muted);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.category {
-  color: var(--color-accent);
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-
-.detailSection {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: clamp(2rem, 5vw, 3.5rem);
-}
-
-.detailSection h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.description {
-  max-width: 72ch;
-  white-space: pre-line;
-}
-
-.technologies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.technologies li {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.1875rem;
-  color: var(--color-muted);
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.externalLink {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.externalLink svg {
-  display: none;
-}
-
-.gallery {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-}
+/* Parts shared by the list of works, the page of a work and its loading errors. */
 
 .media {
   position: relative;
@@ -89,12 +6,13 @@
   aspect-ratio: 16 / 9;
   align-items: center;
   overflow: hidden;
-  background: var(--color-chrome);
+  background: #101014;
 }
 
 .placeholder {
   padding: 1rem;
-  color: var(--color-muted);
+  color: var(--color-dim);
+  font-size: 13px;
   text-align: center;
 }
 
@@ -114,39 +32,6 @@
   border: 0;
   background: none;
   cursor: pointer;
-}
-
-.enlarge {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: zoom-in;
-}
-
-.enlarge svg {
-  position: absolute;
-  right: 0.625rem;
-  bottom: 0.625rem;
-  width: 2rem;
-  height: 2rem;
-  padding: 0.5rem;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 72%);
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: background-color 160ms ease, stroke 160ms ease;
-}
-
-.enlarge:is(:hover, :focus-visible) svg {
-  background: #fff;
-  stroke: #000;
 }
 
 .play {
@@ -186,31 +71,6 @@
   white-space: nowrap;
 }
 
-@media (min-width: 40rem) {
-  .gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Public case page: the same type, lines and columns as Works and About. */
-
-.detail {
-  padding: clamp(6px, 1vw, 16px) var(--edge) 0;
-}
-
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-silver);
-  font-size: clamp(13px, 1.46vw, 16px);
-  letter-spacing: -0.02em;
-}
-
-.back:is(:hover, :focus-visible) {
-  color: var(--color-foreground);
-}
-
 .error {
   display: grid;
   justify-items: start;
@@ -230,143 +90,4 @@
   text-decoration: underline;
   text-decoration-color: var(--color-thread);
   text-underline-offset: 5px;
-}
-
-:global([data-public-site]) {
-  .detailIntro {
-    grid-template: auto 1fr / 1fr 1.5fr;
-    gap: clamp(8px, 1vw, 14px) 5%;
-    margin-block: clamp(10px, 1.6vw, 24px) clamp(22px, 3.2vw, 46px);
-  }
-
-  .detailIntro h1 {
-    font: 545 clamp(33px, 4.28vw, 62px) / 1.11 var(--font-title), Impact, sans-serif;
-    letter-spacing: -0.033em;
-    text-transform: uppercase;
-  }
-
-  .category {
-    grid-area: 2 / 1;
-    color: var(--color-silver);
-    font-size: clamp(13px, 1.36vw, 16px);
-  }
-
-  .detailIntro .summary {
-    grid-area: 1 / 2 / 3 / 2;
-    max-width: none;
-    color: #d4d3cc;
-    font-size: clamp(14px, 1.72vw, 21px);
-    font-weight: 480;
-    letter-spacing: -0.015em;
-    line-height: 1.52;
-    text-wrap: pretty;
-  }
-
-  .media {
-    background: #101014;
-  }
-
-  .placeholder {
-    color: var(--color-dim);
-    font-size: 13px;
-  }
-
-  .detailSection {
-    grid-template-columns: 23% minmax(0, 1fr);
-    gap: 4%;
-    margin-top: clamp(30px, 4vw, 56px);
-    padding-top: clamp(23px, 3.2vw, 48px);
-    border-top: 1px solid var(--color-line);
-  }
-
-  .detailSection h2 {
-    font: 555 clamp(28px, 3.62vw, 47px) / 1.07 var(--font-title), Impact, sans-serif;
-    letter-spacing: -0.032em;
-    text-transform: uppercase;
-  }
-
-  .detailSection:has(.gallery) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(16px, 2.25vw, 32px);
-  }
-
-  .gallery {
-    gap: clamp(18px, 2.4vw, 34px);
-  }
-
-  .description,
-  .technologies {
-    display: block;
-    color: #d3d2cb;
-    font-size: clamp(14px, 1.49vw, 18px);
-    font-weight: 470;
-    line-height: 1.55;
-  }
-
-  .technologies li {
-    display: inline;
-    padding: 0;
-    border: 0;
-    color: inherit;
-    font-size: inherit;
-    line-height: inherit;
-  }
-
-  .technologies li:not(:last-child)::after {
-    content: ", ";
-  }
-
-  .externalLink {
-    display: inline-flex;
-    grid-column: 2;
-    align-items: center;
-    justify-self: start;
-    gap: 12px;
-    min-height: 44px;
-    color: var(--color-foreground);
-    font-size: clamp(16px, 1.72vw, 21px);
-    font-weight: 650;
-    letter-spacing: -0.018em;
-    text-decoration: none;
-  }
-
-  .externalLink svg {
-    display: block;
-    width: 0.85em;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: transform 240ms;
-  }
-
-  .externalLink:hover svg {
-    transform: translate(2px, -2px);
-  }
-
-  @media (max-width: 705px) {
-    .detailIntro {
-      grid-template: none / minmax(0, 1fr);
-    }
-
-    .detailIntro :is(.category, .summary) {
-      grid-area: auto;
-    }
-
-    .detailSection {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 18px;
-    }
-
-    .externalLink {
-      grid-column: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .externalLink svg {
-      transition: none;
-    }
-  }
 }
