@@ -93,4 +93,6 @@ function searchPolicy(request: NextRequest, response: NextResponse) {
   return response;
 }
 
-export const config = { matcher: ["/:path*"] };
+// On Netlify a request that went through the proxy carries the address of an edge server, not of the visitor.
+// The statistics need the real one, so /api/hit is reached directly.
+export const config = { matcher: ["/((?!api/hit(?:/|$)).*)"] };

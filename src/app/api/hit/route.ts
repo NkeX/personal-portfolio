@@ -51,7 +51,7 @@ async function parseBody(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
-  const reply = new Response(null, { status: 204 });
+  const reply = new Response(null, { status: 204, headers: { "X-Robots-Tag": "noindex" } });
   try {
     const secret = analyticsSecret();
     const ownDevice = request.cookies.get(ownDeviceCookie)?.value;
