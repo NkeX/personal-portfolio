@@ -22,6 +22,7 @@ Apply the files under [supabase/migrations](../supabase/migrations) in timestamp
 | 20261229000100 | Visitors beside visits, 30-minute visits and days in Tallinn |
 | 20261229000200 | Owner networks left out of the statistics, visit identifiers, hourly report and latest visits |
 | 20261229000300 | Inquiries and orders, prepared for the form on the new home page |
+| 20261229000400 | Owner networks start again from the visitor's real address |
 
 ```powershell
 npx.cmd supabase@3.5.0 db push --local --dry-run

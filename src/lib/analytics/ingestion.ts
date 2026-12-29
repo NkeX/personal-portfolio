@@ -26,5 +26,5 @@ export function recordPageView(values: (string | null)[]) {
 export async function rememberOwnerNetwork(secret: string, headers: Pick<Headers, "get">) {
   const { ip } = visitorLocation(headers, process.env.ANALYTICS_ALLOW_LOCAL === "1");
   if (!ip || browserDetails(headers.get("user-agent") ?? "")?.device !== "desktop") return;
-  await store("The owner's network", "select public.remember_owner_network($1)", [identifyNetwork(secret, ip)]);
+  await store("The owner's network", "select public.add_owner_network($1)", [identifyNetwork(secret, ip)]);
 }
