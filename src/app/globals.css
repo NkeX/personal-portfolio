@@ -74,6 +74,11 @@ html:has([data-home-nav="center"]) {
   display: none;
 }
 
+/* The strip around the page, also visible behind the address bar in Safari. */
+body:has(> [data-public-site]) {
+  background-color: #050505;
+}
+
 [data-public-content] {
   position: relative;
   z-index: 1;

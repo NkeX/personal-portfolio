@@ -24,6 +24,21 @@
   opacity: 1;
 }
 
+/*
+ * Safari on iOS shows the page behind its floating address bar and fills that strip
+ * with the background colour of the sticky element itself, not of a pseudo-element.
+ */
+@supports (-webkit-touch-callout: none) {
+  .header::before {
+    inset-block-start: -160px;
+  }
+
+  .header[data-scrolled],
+  :global([data-public-site]:not(:has([data-poster]))) .header {
+    background-color: var(--color-paper);
+  }
+}
+
 .brand {
   display: flex;
   flex: none;

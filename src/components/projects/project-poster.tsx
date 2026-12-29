@@ -17,7 +17,7 @@ export function ProjectPoster({ project, lang, labels }: { project: Project; lan
   const backdrop = project.gallery[0]?.path ?? project.cover_image;
 
   return (
-    <LocaleLink lang={lang} path={`/works/${project.slug}`} className={styles.poster} prefetch={false}>
+    <LocaleLink lang={lang} path={`/works/${project.slug}`} className={styles.poster} prefetch={false} data-poster>
       {backdrop && (
         <Image
           className={styles.still}
