@@ -25,7 +25,7 @@ export function ProjectPoster({ project, lang, labels }: { project: Project; lan
           alt=""
           width={2560}
           height={1440}
-          sizes="(max-width: 585px) 100vw, (max-width: 850px) 135vw, 103vw"
+          sizes="(max-width: 585px) 132vw, 116vw"
           preload
           unoptimized={!backdrop.startsWith(publicMediaPath)}
         />

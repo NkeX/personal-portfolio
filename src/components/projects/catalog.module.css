@@ -24,25 +24,25 @@
 }
 
 .poster::before {
-  background: linear-gradient(90deg, #050505 0%, rgb(5 5 5 / 96%) 15%, rgb(5 5 5 / 55%) 34%, rgb(5 5 5 / 8%) 57%, transparent 84%, rgb(5 5 5 / 9%));
+  /* Darkest where the text begins, so the picture still reaches the left edge of a wide screen. */
+  background: linear-gradient(90deg, rgb(5 5 5 / 52%), rgb(5 5 5 / 70%) var(--edge), rgb(5 5 5 / 60%) 34%, rgb(5 5 5 / 12%) 58%, transparent 84%, rgb(5 5 5 / 9%));
 }
 
 .poster::after {
   z-index: -1;
-  background: linear-gradient(180deg, rgb(0 0 0 / 86%) 0%, rgb(0 0 0 / 50%) 10%, transparent 31%, transparent 65%, rgb(5 5 5 / 32%) 82%, #050505 100%);
+  background: var(--bars, none), linear-gradient(180deg, rgb(0 0 0 / 86%) 0%, rgb(0 0 0 / 50%) 10%, transparent 31%, transparent 65%, rgb(5 5 5 / 32%) 82%, #050505 100%);
 }
 
 .still {
   position: absolute;
-  inset: auto -17% -3% auto;
+  inset: auto auto -3% 0;
   z-index: -3;
-  width: 103%;
+  width: 116%;
   max-width: none;
   height: 114%;
   object-fit: cover;
   object-position: 55% 61%;
   filter: saturate(0.6) contrast(1.09);
-  mask-image: linear-gradient(to right, transparent, #000 27%);
 }
 
 .weather {
@@ -327,6 +327,19 @@
   }
 }
 
+/* An ultrawide screen keeps the picture as large as a usual one would, in the middle between black bars. */
+@media (min-aspect-ratio: 12 / 5) and (min-width: 1400px) {
+  .poster {
+    --bar: calc((100% - min(205svh, 2560px)) / 2);
+    --bars: linear-gradient(90deg, #050505 var(--bar), transparent calc(var(--bar) + 110px), transparent calc(100% - var(--bar) - 110px), #050505 calc(100% - var(--bar)));
+  }
+
+  .still {
+    left: var(--bar);
+    width: calc(1.16 * min(205svh, 2560px));
+  }
+}
+
 @media (max-width: 850px) {
   .poster {
     height: clamp(414px, 55.8vw, 475px);
@@ -365,12 +378,10 @@
   }
 
   .still {
-    right: -31%;
-    bottom: 3%;
+    inset: auto -31% 3% auto;
     width: 132%;
     height: 100%;
     object-position: 55% 60%;
-    mask-image: none;
   }
 
   .posterCopy {
