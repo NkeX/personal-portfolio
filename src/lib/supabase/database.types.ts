@@ -4,6 +4,11 @@ type PageView = {
   visit_id: number | null;
 };
 
+type Inquiry = {
+  id: string; created_at: string; kind: "question" | "order"; name: string; contact: string; message: string;
+  locale: string; status: "new" | "in_progress" | "done"; note: string | null;
+};
+
 type AnalyticsPeriod = { p_from: string; p_to: string };
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -101,6 +106,12 @@ export type Database = {
         Update: Partial<WorkExperienceRow>;
         Relationships: [];
       };
+      inquiries: {
+        Row: Inquiry;
+        Insert: never;
+        Update: Partial<Pick<Inquiry, "status" | "note">>;
+        Relationships: [];
+      };
       page_views: {
         Row: PageView;
         Insert: Omit<PageView, "id" | "occurred_at" | "starts_visit" | "event_id" | "visit_id"> & { id?: never; occurred_at?: string; starts_visit?: boolean | null; event_id?: string | null; visit_id?: number | null };
@@ -172,6 +183,10 @@ export type Database = {
           p_device: string; p_browser: string; p_os: string; p_visitor_hash: string; p_previous_visitor_hash: string; p_network_hash: string | null;
         };
         Returns: undefined;
+      };
+      submit_inquiry: {
+        Args: { p_id: string; p_kind: string; p_name: string; p_contact: string; p_message: string; p_locale: string };
+        Returns: boolean;
       };
       analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; visits: number; views: number; single_page_visits: number; average_seconds: number | null }[] };
       analytics_timeline: { Args: AnalyticsPeriod & { p_hourly: boolean }; Returns: { slot: string; visitors: number; visits: number; views: number }[] };

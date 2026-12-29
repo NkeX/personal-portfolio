@@ -21,6 +21,7 @@ Apply the files under [supabase/migrations](../supabase/migrations) in timestamp
 | 20261228000200 | Manual order of works |
 | 20261229000100 | Visitors beside visits, 30-minute visits and days in Tallinn |
 | 20261229000200 | Owner networks left out of the statistics, visit identifiers, hourly report and latest visits |
+| 20261229000300 | Inquiries and orders, prepared for the form on the new home page |
 
 ```powershell
 npx.cmd supabase@3.5.0 db push --local --dry-run
@@ -40,7 +41,7 @@ Do not edit applied migrations or reset a data-bearing database to apply changes
 | Page views | The owner reads rows and report RPCs. The current write RPC is restricted to the server runtime role. Direct client inserts into the table are unavailable. |
 | Owner | Maintained through privileged SQL. The authenticated role can execute `portfolio_private.is_owner()`, which compares `auth.uid()` to the singleton. |
 
-The `get_public_site_settings()` and `get_localized_site_settings(p_locale)` RPCs are security-definer projections. The latter overlays an eligible English description while retaining the same URL visibility. Analytics ingestion uses `record_page_view` with an event UUID; the older overloads remain defined with client execution revoked. `analytics_overview`, `analytics_timeline`, `analytics_breakdown` and `analytics_visits` check owner access. The retention function `purge_old_page_views()` is reserved for maintenance.
+The `get_public_site_settings()` and `get_localized_site_settings(p_locale)` RPCs are security-definer projections. The latter overlays an eligible English description while retaining the same URL visibility. Analytics ingestion uses `record_page_view` with an event UUID; the older overloads remain defined with client execution revoked. `analytics_overview`, `analytics_timeline`, `analytics_breakdown` and `analytics_visits` check owner access. `submit_inquiry` stores a message for `nkex_runtime` only, takes up to 30 an hour in total and ignores a repeated id; the form's route has to limit each sender itself. The retention function `purge_old_page_views()` is reserved for maintenance.
 
 The project trigger keeps `updated_at` current and sets or clears `published_at` on status changes. The shared content trigger updates timestamps for About and settings. Indexes support published project ordering, visible skill lookup, experience ordering, analytics time and path scans and visitor hashes. An event UUID has a unique index and remains nullable for old records. SQL checks enforce singleton IDs, date ranges, status consistency, project asset paths and gallery uniqueness.
 

@@ -99,6 +99,20 @@ Current roles have no end date. A published past role requires one. Explicit ord
 
 The `id smallint` primary key defaults to and must equal 1. `site_name text` is required and 1–32 characters; optional `description text` is at most 240. For each of `discord`, `telegram`, `github` and `instagram`, `<platform>_url text` is optional HTTPS and `<platform>_visible boolean` is required, defaults to false and requires a URL when true. The row has shared times and translations. The owner creates it on first settings save.
 
+## inquiries
+
+The table is ready for the form on the new home page; nothing writes to it yet.
+
+| Field | SQL type and requirements |
+| --- | --- |
+| `id`, `created_at` | UUID primary key made by the form, so a repeated send is stored once, and required timestamp default now |
+| `kind` | Required `question` or `order` |
+| `name`, `contact`, `message` | Required trimmed text of 1–80, 3–200 and 1–4000 characters |
+| `locale` | Required `ru` or `en` |
+| `status`, `note` | Required `new`, `in_progress` or `done`, default `new`; optional private note up to 2000 characters |
+
+Only the owner reads and deletes rows and changes `status` and `note`. The rows hold personal data and have no link to the anonymous visit statistics.
+
 ## page_views and owner
 
 | Field | SQL type and requirements |
