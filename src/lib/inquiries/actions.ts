@@ -1,8 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
-import { visitorLocation } from "@/lib/analytics/visitor";
 import { securityDatabase } from "@/lib/supabase/runtime-database";
 import { notifyOwner } from "./telegram";
 
@@ -16,25 +14,12 @@ const inquirySchema = z.object({
   message: z.string().trim().min(1).max(3000),
   locale: z.enum(["ru", "en"]),
 });
-const windowLength = 10 * 60_000;
-const senders = new Map<string, number[]>();
 
-function allowSender(ip: string, now: number) {
-  for (const [key, times] of senders) if (now - times[times.length - 1] >= windowLength) senders.delete(key);
-  const recent = (senders.get(ip) ?? []).filter((time) => now - time < windowLength);
-  if (recent.length >= 5) return false;
-  senders.set(ip, [...recent, now]);
-  return true;
-}
-
-/** For the form on the home page. `website` is a field people do not see; only bots fill it in. */
+/** For the form on the home page. The database takes 30 an hour in total. `website` is a field people do not see; only bots fill it in. */
 export async function submitInquiry(_previous: InquiryState, form: FormData): Promise<InquiryState> {
   if (form.get("website")) return { status: "sent" };
   const parsed = inquirySchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { status: "invalid", fields: parsed.error.issues.map((issue) => String(issue.path[0])) };
-
-  const { ip } = visitorLocation(await headers(), false);
-  if (!allowSender(ip ?? "unknown", Date.now())) return { status: "busy" };
 
   const { id, kind, name, contact, message, locale } = parsed.data;
   try {
