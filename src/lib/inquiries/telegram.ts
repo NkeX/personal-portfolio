@@ -18,7 +18,7 @@ async function send({ kind, name, contact, message, locale }: Inquiry) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chat, text, link_preview_options: { is_disabled: true } }),
       cache: "no-store",
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(3000),
     });
     return response.ok ? null : `status ${response.status}`;
   } catch {

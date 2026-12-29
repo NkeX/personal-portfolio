@@ -1,7 +1,6 @@
 "use server";
 
 import { headers } from "next/headers";
-import { after } from "next/server";
 import { z } from "zod";
 import { visitorLocation } from "@/lib/analytics/visitor";
 import { securityDatabase } from "@/lib/supabase/runtime-database";
@@ -48,6 +47,7 @@ export async function submitInquiry(_previous: InquiryState, form: FormData): Pr
     console.error("An inquiry was not stored:", code ?? "no answer");
     return { status: "failed" };
   }
-  after(() => notifyOwner().catch(() => console.error("Pending inquiries could not be read")));
+  // Awaited: the host may freeze the process as soon as the answer is sent.
+  await notifyOwner().catch(() => console.error("Pending inquiries could not be read"));
   return { status: "sent" };
 }
