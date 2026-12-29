@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { dayStart, localDay, shiftDay } from "../src/lib/analytics/days.ts";
-import { browserDetails, identifyVisitor, visitorLocation } from "../src/lib/analytics/visitor.ts";
+import { browserDetails, identifyNetwork, identifyVisitor, visitorLocation } from "../src/lib/analytics/visitor.ts";
 
 const visitor = (ip, agent = "Safari", day = "2026-12-29") => identifyVisitor("secret", day, ip, agent);
 
@@ -33,13 +33,19 @@ test("only the network half of an IPv6 address counts", () => {
   assert.notEqual(visitor("2001:db8:1:2::1"), visitor("2001:db8:1:3::1"));
 });
 
+test("a network is recognised in every browser and on every day", () => {
+  assert.equal(identifyNetwork("secret", "2001:db8:1:2::1"), identifyNetwork("secret", "2001:db8:1:2:3::4"));
+  assert.notEqual(identifyNetwork("secret", "192.0.2.1"), identifyNetwork("secret", "192.0.2.2"));
+  assert.notEqual(identifyNetwork("secret", "192.0.2.1"), identifyNetwork("other", "192.0.2.1"));
+});
+
 test("the country comes from the host", () => {
-  const request = new globalThis.Request("https://nkex.win", { headers: { "x-country": "FI" } });
-  assert.equal(visitorLocation(request, true).country, null);
+  const headers = new globalThis.Headers({ "x-country": "FI" });
+  assert.equal(visitorLocation(headers, true).country, null);
   globalThis.Netlify = { context: { geo: { country: { code: "EE" } } } };
-  assert.equal(visitorLocation(request, true).country, "EE");
+  assert.equal(visitorLocation(headers, true).country, "EE");
   globalThis.Netlify = { context: null };
-  assert.equal(visitorLocation(request, true).country, "FI");
+  assert.equal(visitorLocation(headers, true).country, "FI");
   delete globalThis.Netlify;
 });
 

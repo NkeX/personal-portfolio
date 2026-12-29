@@ -8,11 +8,15 @@ export type AnalyticsRange = keyof typeof periods;
 const lengths: Record<AnalyticsRange, number> = { today: 1, "7d": 7, "30d": 30, "90d": 90 };
 
 export const dimensions = {
-  path: "Популярные страницы", referrer: "Источники переходов", locale: "Языки",
-  device: "Устройства", browser: "Браузеры", country: "Страны",
+  path: "Страницы", entry: "С чего начинают", referrer: "Откуда приходят", country: "Страны",
+  device: "Устройства", os: "Системы", browser: "Браузеры", locale: "Языки",
 } as const;
 export type Dimension = keyof typeof dimensions;
-export type AnalyticsDay = Database["public"]["Functions"]["analytics_daily"]["Returns"][number];
+type Reports = Database["public"]["Functions"];
+export type AnalyticsTotals = Reports["analytics_overview"]["Returns"][number];
+export type AnalyticsSlot = Reports["analytics_timeline"]["Returns"][number];
+export type AnalyticsVisit = Reports["analytics_visits"]["Returns"][number];
+export type AnalyticsReport = NonNullable<Awaited<ReturnType<typeof getAnalytics>>>;
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>;
 
 export function reportPeriod(range: AnalyticsRange, now = Date.now()) {
@@ -26,21 +30,29 @@ export function reportPeriod(range: AnalyticsRange, now = Date.now()) {
 }
 
 export async function getAnalytics(client: AdminClient, range: AnalyticsRange) {
-  const { current, previous } = reportPeriod(range);
-  const sections = Object.entries(dimensions) as [Dimension, string][];
-  const [overview, comparison, daily, ...results] = await Promise.all([
+  const now = Date.now();
+  const { current, previous } = reportPeriod(range, now);
+  const hourly = range === "today";
+  const keys = Object.keys(dimensions) as Dimension[];
+  const [totals, before, timeline, visits, projects, online, ...sections] = await Promise.all([
     client.rpc("analytics_overview", current).single(),
     client.rpc("analytics_overview", previous).single(),
-    client.rpc("analytics_daily", current),
-    ...sections.map(([key]) => client.rpc("analytics_breakdown", {
-      ...current, p_dimension: key, p_limit: key === "country" ? 250 : 10,
-    })),
+    client.rpc("analytics_timeline", { ...current, p_hourly: hourly }),
+    client.rpc("analytics_visits", { ...current, p_limit: 20 }),
+    client.from("projects").select("slug,title"),
+    client.from("page_views").select("visitor_hash").gte("occurred_at", new Date(now - 5 * 60_000).toISOString()),
+    ...keys.map((key) => client.rpc("analytics_breakdown", { ...current, p_dimension: key, p_limit: 10 })),
   ]);
 
-  if (overview.error || comparison.error || daily.error || results.some((result) => result.error)) return null;
+  if (totals.error || before.error || timeline.error || visits.error || projects.error || online.error
+    || sections.some((section) => section.error)) return null;
 
   return {
-    overview: overview.data, comparison: comparison.data, daily: daily.data,
-    sections: sections.map(([key, title], index) => ({ key, title, rows: results[index].data ?? [] })),
+    totals: totals.data, before: before.data,
+    timeline: timeline.data, hourly,
+    visits: visits.data, today: localDay(now),
+    titles: Object.fromEntries(projects.data.map(({ slug, title }) => [slug, title])),
+    online: new Set(online.data.map((view) => view.visitor_hash)).size,
+    sections: keys.map((key, index) => ({ key, title: dimensions[key], rows: sections[index].data ?? [] })),
   };
 }

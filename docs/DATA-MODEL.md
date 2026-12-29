@@ -44,6 +44,7 @@ erDiagram
         uuid event_id UK
         text visitor_hash
         boolean starts_visit
+        bigint visit_id
     }
 ```
 
@@ -108,6 +109,8 @@ The `id smallint` primary key defaults to and must equal 1. `site_name text` is 
 | `device`, `browser`, `os` | Required text from allowlists; see [analytics](ANALYTICS.md) and the SQL constraints |
 | `visitor_hash` | Required 16-character lowercase hexadecimal hash of the day, IP and browser |
 | `starts_visit`, `event_id` | Nullable boolean classification and unique UUID. Historic entries can lack either value. |
+| `visit_id` | Nullable id of the view that began the visit; null for that view itself |
+| `owner_networks.network_hash`, `seen_at` | Private table: keyed hash of a network the owner signs in from and the last sign-in, kept for 90 days |
 | `owner.singleton`, `user_id` | Boolean primary key default true constrained to true, required UUID FK to `auth.users(id)` with cascade on delete |
 
 Events are append-only for public collection and pruned by privileged maintenance. Removing the owner account cascades to its binding. Set up and recover the same owner through [authentication](AUTH.md) where possible.

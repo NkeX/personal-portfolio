@@ -32,7 +32,7 @@ The project script checks publish-versus-draft reading, ordinary account write d
 | Content | Create and edit temporary work, stale revision refusal, publish and unpublish, private preview, public exclusion of drafts, and delete the test record. Check visible and hidden settings and About entries. |
 | Media | Upload valid files, reject forged MIME, oversized and animated input; reorder, replace and remove objects; ensure attached public media disappears after unpublish. Test orphan cleanup after its grace period. |
 | Localization | Automatic translation, unchanged source skip, manual priority, provider failure retention, fallback, bulk continuation and real quota display. |
-| Analytics | Navigate, reload, go back and forward, switch languages and open another tab. Assert one row per opening and one row per retried UUID. Confirm prefetch, the owner's own browser, DNT/GPC and blocked routes produce no rows. |
+| Analytics | Navigate, reload, go back and forward, switch languages and open another tab. Assert one row per opening and one row per retried UUID. Confirm prefetch, the owner's own browser and network, DNT/GPC and blocked routes produce no rows. |
 | Attribution | Verify ten views from an Instagram entry create one attributed start. Use separate IPs and verify the 30-minute pause and daily rotation. Compare report metrics and units with the actual SQL results. |
 | SEO | Canonical, hreflang, language, OG/Twitter, sitemap, robots, draft status and noindex on the temporary host. |
 | Network security | Verify loopback-only Next.js ingress, proxy header overwrite behavior, inaccessible local infrastructure and no unexpected public tunnel. |

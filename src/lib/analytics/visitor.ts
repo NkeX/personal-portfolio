@@ -2,6 +2,10 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 
+function keyedHash(secret: string, value: string) {
+  return createHmac("sha256", secret).update(value).digest("hex").slice(0, 16);
+}
+
 /** Devices change the second half of an IPv6 address on their own, so only the network half identifies them. */
 function networkOf(ip: string) {
   if (!ip.includes(":")) return ip;
@@ -12,7 +16,12 @@ function networkOf(ip: string) {
 
 /** The same browser on the same network gets the same value for one day. Neither can be read back from it. */
 export function identifyVisitor(secret: string, day: string, ip: string, agent: string) {
-  return createHmac("sha256", secret).update(`analytics-visitor:${day}:${networkOf(ip)}:${agent}`).digest("hex").slice(0, 16);
+  return keyedHash(secret, `analytics-visitor:${day}:${networkOf(ip)}:${agent}`);
+}
+
+/** Stays the same from day to day, so it is stored for the owner's networks only. */
+export function identifyNetwork(secret: string, ip: string) {
+  return keyedHash(secret, `analytics-network:${networkOf(ip)}`);
 }
 
 function normalizedIp(value: string) {
@@ -47,21 +56,22 @@ export function browserDetails(agent: string) {
   return { device, browser, os };
 }
 
+type RequestHeaders = Pick<Headers, "get">;
 type NetlifyRuntime = { context?: { geo?: { country?: { code?: string } } } | null };
 
 /** Netlify finds the country itself and offers it to the running function. */
-function netlifyCountry(request: Request) {
+function netlifyCountry(headers: RequestHeaders) {
   const { Netlify } = globalThis as { Netlify?: NetlifyRuntime };
-  return Netlify ? Netlify.context?.geo?.country?.code ?? request.headers.get("x-country") : null;
+  return Netlify ? Netlify.context?.geo?.country?.code ?? headers.get("x-country") : null;
 }
 
-export function visitorLocation(request: Request, local: boolean) {
+export function visitorLocation(headers: RequestHeaders, local: boolean) {
   const ipHeader = process.env.ANALYTICS_IP_HEADER || (process.env.VERCEL ? "x-vercel-forwarded-for" : null);
-  const candidate = ipHeader ? request.headers.get(ipHeader)?.split(",")[0].trim() : local ? "127.0.0.1" : null;
+  const candidate = ipHeader ? headers.get(ipHeader)?.split(",")[0].trim() : local ? "127.0.0.1" : null;
   const ip = candidate ? normalizedIp(candidate) : null;
 
   const countryHeader = process.env.ANALYTICS_COUNTRY_HEADER || (process.env.VERCEL ? "x-vercel-ip-country" : null);
-  const value = ((countryHeader && request.headers.get(countryHeader)) || netlifyCountry(request))?.toUpperCase();
+  const value = ((countryHeader && headers.get(countryHeader)) || netlifyCountry(headers))?.toUpperCase();
   const country = value && /^[A-Z]{2}$/.test(value) && value !== "XX" && value !== "ZZ" ? value : null;
   return { ip, country };
 }

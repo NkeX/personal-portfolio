@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { localDay, shiftDay } from "@/lib/analytics/days";
-import { recordPageView } from "@/lib/analytics/ingestion";
+import { analyticsSecret, recordPageView } from "@/lib/analytics/ingestion";
 import { ownDeviceCookie } from "@/lib/analytics/own-device";
 import { analyticsPath } from "@/lib/analytics/paths";
-import { browserDetails, identifyVisitor, referrerHost, visitorLocation } from "@/lib/analytics/visitor";
+import { browserDetails, identifyNetwork, identifyVisitor, referrerHost, visitorLocation } from "@/lib/analytics/visitor";
 
 export const runtime = "nodejs";
 
@@ -53,15 +53,15 @@ async function parseBody(request: Request) {
 export async function POST(request: NextRequest) {
   const reply = new Response(null, { status: 204 });
   try {
-    const secret = process.env.ANALYTICS_SECRET;
+    const secret = analyticsSecret();
+    const ownDevice = request.cookies.get(ownDeviceCookie)?.value;
     const originHeader = request.headers.get("origin");
     const origin = originHeader && URL.parse(originHeader);
     const fetchSite = request.headers.get("sec-fetch-site");
-    if (!secret || secret.length < 32 || !origin || origin.origin !== originHeader
+    if (!secret || ownDevice === "1" || !origin || origin.origin !== originHeader
       || !["https:", "http:"].includes(origin.protocol) || origin.host !== request.headers.get("host")?.toLowerCase()
       || (fetchSite && fetchSite !== "same-origin") || process.env.VERCEL_ENV === "preview"
-      || request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1"
-      || request.cookies.get(ownDeviceCookie)?.value === "1") return reply;
+      || request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") return reply;
 
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
     const allowedOrigins = (process.env.ANALYTICS_ORIGINS || process.env.NEXT_PUBLIC_SITE_URL || "")
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
 
     const agent = request.headers.get("user-agent") ?? "";
     const browser = browserDetails(agent);
-    const { ip, country } = visitorLocation(request, local);
+    const { ip, country } = visitorLocation(request.headers, local);
     if (!browser || !ip) return reply;
 
     const payload = await parseBody(request);
@@ -86,7 +86,8 @@ export async function POST(request: NextRequest) {
     await recordPageView([
       payload.eventId, route.path, route.locale, referrerHost(payload.referrer, origin), country,
       browser.device, browser.browser, browser.os, hash, previousHash,
-    ]).catch((error: { code?: string; message?: string }) => console.error("A page view was not stored:", error.code ?? error.message));
+      ownDevice === "0" ? null : identifyNetwork(secret, ip),
+    ]);
   } catch {
     // Invalid requests and unavailable telemetry must not affect the public site.
   }

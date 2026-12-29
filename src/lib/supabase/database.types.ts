@@ -1,6 +1,7 @@
 type PageView = {
   id: number; occurred_at: string; path: string; locale: string; referrer_host: string | null;
   country: string | null; device: string; browser: string; os: string; visitor_hash: string; starts_visit: boolean | null; event_id: string | null;
+  visit_id: number | null;
 };
 
 type AnalyticsPeriod = { p_from: string; p_to: string };
@@ -102,7 +103,7 @@ export type Database = {
       };
       page_views: {
         Row: PageView;
-        Insert: Omit<PageView, "id" | "occurred_at" | "starts_visit" | "event_id"> & { id?: never; occurred_at?: string; starts_visit?: boolean | null; event_id?: string | null };
+        Insert: Omit<PageView, "id" | "occurred_at" | "starts_visit" | "event_id" | "visit_id"> & { id?: never; occurred_at?: string; starts_visit?: boolean | null; event_id?: string | null; visit_id?: number | null };
         Update: Partial<Omit<PageView, "id">>;
         Relationships: [];
       };
@@ -168,12 +169,16 @@ export type Database = {
       record_page_view: {
         Args: {
           p_event_id: string; p_path: string; p_locale: string; p_referrer_host: string | null; p_country: string | null;
-          p_device: string; p_browser: string; p_os: string; p_visitor_hash: string; p_previous_visitor_hash: string;
+          p_device: string; p_browser: string; p_os: string; p_visitor_hash: string; p_previous_visitor_hash: string; p_network_hash: string | null;
         };
         Returns: undefined;
       };
-      analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; visits: number; views: number; mobile_visits: number; measured_visits: number }[] };
-      analytics_daily: { Args: AnalyticsPeriod; Returns: { day: string; visitors: number; visits: number; views: number }[] };
+      analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; visits: number; views: number; single_page_visits: number; average_seconds: number | null }[] };
+      analytics_timeline: { Args: AnalyticsPeriod & { p_hourly: boolean }; Returns: { slot: string; visitors: number; visits: number; views: number }[] };
+      analytics_visits: {
+        Args: AnalyticsPeriod & { p_limit?: number };
+        Returns: (Pick<PageView, "id" | "locale" | "referrer_host" | "country" | "device" | "browser" | "os"> & { started_at: string; seconds: number; paths: string[] })[];
+      };
       analytics_breakdown: { Args: AnalyticsPeriod & { p_dimension: string; p_limit?: number }; Returns: { label: string | null; total: number }[] };
       move_project: { Args: { p_id: string; p_up: boolean }; Returns: boolean };
       purge_old_page_views: { Args: Record<never, never>; Returns: number };
