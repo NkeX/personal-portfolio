@@ -31,6 +31,8 @@ Copy [the template](../.env.example) to `.env.local`. Only variables prefixed wi
 | `DEEPL_API_URL` | Defaults to and must equal `https://api-free.deepl.com` if set. |
 | `DEEPL_TARGET_LANG` | Defaults to and must equal `EN-GB` if set. |
 | `SECURITY_DATABASE_URL` | Server-only PostgreSQL connection URI for the restricted `nkex_runtime` login. |
+| `TELEGRAM_BOT_TOKEN` | Server-only token of the bot that tells the owner about inquiries and orders. Create the bot with @BotFather. |
+| `TELEGRAM_CHAT_ID` | Numeric id of the owner's Telegram account; @userinfobot shows it. The owner has to press Start in the bot first. |
 
 Use an independent secret of at least 32 characters for each of `ADMIN_GATE_SECRET` and `ANALYTICS_SECRET`. Set the runtime password in a privileged psql session with `\password nkex_runtime`. Use verified TLS for remote connections. Trust analytics headers only when your proxy overwrites them. Leave local analytics disabled in production.
 

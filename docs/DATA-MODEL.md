@@ -106,8 +106,9 @@ The table is ready for the form on the new home page; nothing writes to it yet.
 | Field | SQL type and requirements |
 | --- | --- |
 | `id`, `created_at` | UUID primary key made by the form, so a repeated send is stored once, and required timestamp default now |
+| `notified_at` | Nullable time when Telegram accepted the owner's notification |
 | `kind` | Required `question` or `order` |
-| `name`, `contact`, `message` | Required trimmed text of 1–80, 3–200 and 1–4000 characters |
+| `name`, `contact`, `message` | Required trimmed text of 1–80, 3–200 and 1–3000 characters |
 | `locale` | Required `ru` or `en` |
 | `status`, `note` | Required `new`, `in_progress` or `done`, default `new`; optional private note up to 2000 characters |
 

@@ -5,7 +5,7 @@ type PageView = {
 };
 
 type Inquiry = {
-  id: string; created_at: string; kind: "question" | "order"; name: string; contact: string; message: string;
+  id: string; created_at: string; notified_at: string | null; kind: "question" | "order"; name: string; contact: string; message: string;
   locale: string; status: "new" | "in_progress" | "done"; note: string | null;
 };
 
@@ -188,6 +188,8 @@ export type Database = {
         Args: { p_id: string; p_kind: string; p_name: string; p_contact: string; p_message: string; p_locale: string };
         Returns: boolean;
       };
+      pending_inquiries: { Args: Record<never, never>; Returns: Pick<Inquiry, "id" | "kind" | "name" | "contact" | "message" | "locale">[] };
+      mark_inquiry_notified: { Args: { p_id: string }; Returns: undefined };
       analytics_overview: { Args: AnalyticsPeriod; Returns: { visitors: number; visits: number; views: number; single_page_visits: number; average_seconds: number | null }[] };
       analytics_timeline: { Args: AnalyticsPeriod & { p_hourly: boolean }; Returns: { slot: string; visitors: number; visits: number; views: number }[] };
       analytics_visits: {

@@ -2,10 +2,11 @@
 create table public.inquiries (
   id uuid primary key,
   created_at timestamptz not null default now(),
+  notified_at timestamptz,
   kind text not null check (kind in ('question', 'order')),
   name text not null check (name = btrim(name) and char_length(name) between 1 and 80),
   contact text not null check (contact = btrim(contact) and char_length(contact) between 3 and 200),
-  message text not null check (message = btrim(message) and char_length(message) between 1 and 4000),
+  message text not null check (message = btrim(message) and char_length(message) between 1 and 3000),
   locale text not null check (locale in ('ru', 'en')),
   status text not null default 'new' check (status in ('new', 'in_progress', 'done')),
   note text check (char_length(note) <= 2000)
@@ -33,5 +34,23 @@ exception when check_violation or not_null_violation then
   return false;
 end;
 $$;
-revoke all on function public.submit_inquiry(uuid, text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.submit_inquiry(uuid, text, text, text, text, text) to nkex_runtime;
+
+-- A message that could not be sent stays pending and goes out with the next inquiry.
+create function public.pending_inquiries()
+returns table (id uuid, kind text, name text, contact text, message text, locale text)
+language sql stable security definer set search_path = ''
+as $$
+  select i.id, i.kind, i.name, i.contact, i.message, i.locale from public.inquiries i
+  where i.notified_at is null order by i.created_at limit 10;
+$$;
+
+create function public.mark_inquiry_notified(p_id uuid)
+returns void language sql security definer set search_path = ''
+as $$
+  update public.inquiries set notified_at = now() where id = p_id and notified_at is null;
+$$;
+
+revoke all on function public.submit_inquiry(uuid, text, text, text, text, text), public.pending_inquiries(),
+  public.mark_inquiry_notified(uuid) from public, anon, authenticated;
+grant execute on function public.submit_inquiry(uuid, text, text, text, text, text), public.pending_inquiries(),
+  public.mark_inquiry_notified(uuid) to nkex_runtime;
