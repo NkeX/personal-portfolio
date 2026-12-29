@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { dayStart, localDay, shiftDay } from "../src/lib/analytics/days.ts";
+import { isOwnerTicket, signOwnerTicket } from "../src/lib/analytics/owner-ticket.ts";
 import { browserDetails, identifyNetwork, identifyVisitor, visitorLocation } from "../src/lib/analytics/visitor.ts";
 
 const visitor = (ip, agent = "Safari", day = "2026-12-29") => identifyVisitor("secret", day, ip, agent);
@@ -37,6 +38,14 @@ test("a network is recognised in every browser and on every day", () => {
   assert.equal(identifyNetwork("secret", "2001:db8:1:2::1"), identifyNetwork("secret", "2001:db8:1:2:3::4"));
   assert.notEqual(identifyNetwork("secret", "192.0.2.1"), identifyNetwork("secret", "192.0.2.2"));
   assert.notEqual(identifyNetwork("secret", "192.0.2.1"), identifyNetwork("other", "192.0.2.1"));
+});
+
+test("an owner ticket is short-lived and cannot be made up", () => {
+  const ticket = signOwnerTicket("secret", 1_798_000_000_000);
+  assert.equal(isOwnerTicket("secret", ticket, 1_798_000_060_000), true);
+  assert.equal(isOwnerTicket("secret", ticket, 1_798_000_600_001), false);
+  assert.equal(isOwnerTicket("other", ticket, 1_798_000_060_000), false);
+  assert.equal(isOwnerTicket("secret", null), false);
 });
 
 test("the country comes from the host", () => {

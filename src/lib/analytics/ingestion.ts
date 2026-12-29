@@ -23,9 +23,8 @@ export function recordPageView(values: (string | null)[]) {
 }
 
 /** Phones are left out: a mobile operator gives one address to many people. */
-export async function rememberOwnerNetwork(headers: Pick<Headers, "get">) {
-  const secret = analyticsSecret();
-  const { ip } = visitorLocation(headers, false);
-  if (!secret || !ip || browserDetails(headers.get("user-agent") ?? "")?.device !== "desktop") return;
+export async function rememberOwnerNetwork(secret: string, headers: Pick<Headers, "get">) {
+  const { ip } = visitorLocation(headers, process.env.ANALYTICS_ALLOW_LOCAL === "1");
+  if (!ip || browserDetails(headers.get("user-agent") ?? "")?.device !== "desktop") return;
   await store("The owner's network", "select public.remember_owner_network($1)", [identifyNetwork(secret, ip)]);
 }
